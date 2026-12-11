@@ -4,6 +4,10 @@ Target: **OSTB XiaoZhi 3st / D-Solution 2.0" 2-mic box** ("XiaoZhi AI Box").
 
 ## Retail product: Loa AI DS-02 (Vietnam)
 
+<img src="images/loa-ai-ds-02.jpg" width="420" alt="Loa AI DS-02">
+
+*Loa AI DS-02 as sold in Vietnam (seller's spec sheet).*
+
 In Vietnam this board is sold as the **"Loa Chatbot AI DS-02"** (AI speaker
 DS-02), a small desk box with a clock face, running the XiaoZhi assistant out
 of the box. Seller specifications:

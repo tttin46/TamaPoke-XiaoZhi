@@ -82,6 +82,8 @@ Khác biệt so với bản gốc:
 Hộp "XiaoZhi AI" bán với tên **OSTB XiaoZhi 3st / D-Solution 2.0"** (bản 2 mic).
 Ở Việt Nam, mạch này được bán dưới tên **Loa AI DS-02** (Loa Chatbot AI DS-02):
 
+<img src="docs/images/loa-ai-ds-02.jpg" width="420" alt="Loa AI DS-02">
+
 | | Loa AI DS-02 |
 |---|---|
 | Kích thước | 48 × 40 × 25 mm |
