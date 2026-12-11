@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.2.1 (2026-12-11)
+
+- **Factory reset on the box:** hold VOL+ and VOL- together for 1.5 s. A
+  confirmation screen asks before anything is erased: touch RESET (or press
+  VOL+) to erase the save and start over at the region / starter pick; touch
+  CANCEL, press VOL-, or wait 20 s to leave. Same as the serial `WIPE`
+  command: touch calibration and the clock are kept.
+- VOL+ / VOL- now change the volume when released, so holding both for the
+  reset does not change it. BOOT still toggles the screen on press (a long
+  BOOT hold is the board's hardware power-off).
+
 ## v1.2.0 (2026-12-11)
 
 - **Every state uses the species' own cry.** Hungry, bored, tired, dirty,

@@ -1,6 +1,6 @@
 # TamaPoke for XiaoZhi AI Box
 
-![Version](https://img.shields.io/badge/version-1.2.0-8A2BE2)
+![Version](https://img.shields.io/badge/version-1.2.1-8A2BE2)
 ![Board](https://img.shields.io/badge/board-XiaoZhi%20AI%20Box%20(ESP32--S3)-E7352C?logo=espressif&logoColor=white)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-blue?logo=espressif&logoColor=white)
 ![Code](https://img.shields.io/badge/code-MIT-blue)
@@ -156,6 +156,7 @@ Erase).
 | BOOT, bấm nhanh | tắt / bật màn |
 | VOL+ / VOL- | âm lượng 0 tới 10 (hiện trên màn); 0 là tắt tiếng |
 | Giữ VOL- khi bật máy | hiệu chỉnh lại cảm ứng |
+| Giữ đồng thời VOL+ và VOL- (1,5 giây) | màn **Factory reset**: xoá save, chọn Pokémon mới (giữ hiệu chỉnh cảm ứng và giờ) |
 
 | Cảm ứng | Tác dụng |
 |---|---|

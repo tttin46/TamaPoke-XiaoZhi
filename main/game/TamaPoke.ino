@@ -17,6 +17,7 @@
 #include "TouchDrvCSTXXX.hpp"
 #include "xz_calib.h"   // [xiaozhi]
 #include "xz_care.h"    // [xiaozhi] care calls (status sounds + LED)
+#include "xz_reset.h"   // [xiaozhi] factory reset (VOL+ + VOL-)
 #include "pin_config.h"
 #include "species.h"
 #include "dex.h"
@@ -829,6 +830,19 @@ void loop() {
       partyOpen = true;
       menuOpen = false;
     }
+  }
+
+  // [xiaozhi] VOL+ and VOL- held 1.5 s: factory reset screen
+  if (xzResetComboFired()) {
+    if (screenOff) { screenOff = false; pet.setScreenOff(false); updateBrightness(now); }
+    if (xzFactoryResetMenu(gfx, touch)) {
+      pet.factoryReset();     // same as the serial WIPE: new game, starter pick
+      delay(300);
+      ESP.restart();
+    }
+    lastInteract = millis();
+    wasPressed = false;
+    swallowGesture = true;
   }
 
   // pulsacion corta del PWR: pantalla on/off

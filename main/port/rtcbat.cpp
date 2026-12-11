@@ -116,32 +116,60 @@ bool usbPresent() { refreshPower(); return cachedCharging; }
 
 static volatile bool gBootClick = false;
 static volatile int8_t gVolDelta = 0;
+static volatile bool gResetCombo = false;
+static volatile bool gBtnDown[3] = {false, false, false};
+
+// VOL+ và VOL- tác dụng lúc NHẢ nút, để giữ cả hai (tổ hợp Factory reset) không
+// làm đổi âm lượng. BOOT tác dụng ngay lúc bấm (giữ lâu BOOT là mạch tắt nguồn).
+#define COMBO_MS 1500
 
 static void buttonTask(void *) {
   const uint8_t pins[3] = {BTN_BOOT, BTN_VOL_UP, BTN_VOL_DOWN};
   bool stable[3] = {false, false, false};
   uint8_t cnt[3] = {0, 0, 0};
+  bool comboUsed = false;      // tổ hợp đã dính vào lần bấm này: nhả ra không làm gì
+  uint32_t bothSince = 0;
   for (;;) {
     for (int i = 0; i < 3; i++) {
       bool down = digitalRead(pins[i]) == LOW;
       if (down != stable[i]) {
         if (++cnt[i] >= 3) {           // ổn định 30 ms
           stable[i] = down;
+          gBtnDown[i] = down;
           cnt[i] = 0;
-          if (down) {
-            Serial.printf("btn gpio%d\n", pins[i]);
-            if (i == 0) gBootClick = true;
-            else if (i == 1) gVolDelta = gVolDelta + 1;
-            else gVolDelta = gVolDelta - 1;
+          Serial.printf("btn gpio%d %s\n", pins[i], down ? "down" : "up");
+          if (i == 0 && down) gBootClick = true;
+          if (!down && (i == 1 || i == 2)) {
+            if (!comboUsed) gVolDelta = gVolDelta + (i == 1 ? 1 : -1);
+            if (!stable[1] && !stable[2]) comboUsed = false;   // cả hai đã nhả
           }
         }
       } else {
         cnt[i] = 0;
       }
     }
+    if (stable[1] && stable[2]) {
+      comboUsed = true;
+      uint32_t now = millis();
+      if (!bothSince) bothSince = now ? now : 1;
+      else if (now - bothSince >= COMBO_MS && bothSince != 0xFFFFFFFF) {
+        gResetCombo = true;
+        bothSince = 0xFFFFFFFF;        // một lần cho mỗi lần giữ
+      }
+    } else {
+      bothSince = 0;
+    }
     vTaskDelay(pdMS_TO_TICKS(10));
   }
 }
+
+bool xzResetComboFired() {
+  if (!gResetCombo) return false;
+  gResetCombo = false;
+  return true;
+}
+void xzButtonsFlush() { gVolDelta = 0; gBootClick = false; }
+bool xzButtonDown(int i) { return i >= 0 && i < 3 && gBtnDown[i]; }
 
 // thông báo âm lượng trên màn (không phụ thuộc loa: thấy được nút có ăn không)
 static uint32_t gToastUntil = 0;

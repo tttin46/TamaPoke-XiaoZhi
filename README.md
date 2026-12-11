@@ -1,6 +1,6 @@
 # TamaPoke for XiaoZhi AI Box
 
-![Version](https://img.shields.io/badge/version-1.2.0-8A2BE2)
+![Version](https://img.shields.io/badge/version-1.2.1-8A2BE2)
 ![Board](https://img.shields.io/badge/board-XiaoZhi%20AI%20Box%20(ESP32--S3)-E7352C?logo=espressif&logoColor=white)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-blue?logo=espressif&logoColor=white)
 ![Code](https://img.shields.io/badge/code-MIT-blue)
@@ -148,6 +148,7 @@ Updating later **without losing your save**: see
 | BOOT, short press | screen off / on |
 | VOL+ / VOL- | volume 0 to 10 (shown on screen); 0 mutes |
 | Hold VOL- while powering on | redo touch calibration |
+| Hold VOL+ and VOL- together (1.5 s) | **Factory reset** screen: erase the save and pick a new Pokémon (touch calibration and clock are kept) |
 
 | Touch | Action |
 |---|---|

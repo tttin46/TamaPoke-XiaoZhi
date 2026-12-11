@@ -140,6 +140,9 @@ bool pwrShortPressed() { return false; }
 
 // --- audio (silent) ---
 void audioBegin() {}
+// [xiaozhi] factory reset combo: no buttons on the host
+bool xzResetComboFired() { return false; }
+bool xzButtonDown(int) { return false; }
 // [xiaozhi] silent, but counted (audioSerial) and logged with XZ_SNDLOG=1
 static uint32_t g_sndSerial = 0;
 uint32_t audioSerial() { return g_sndSerial; }
