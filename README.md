@@ -85,7 +85,9 @@ What changes on this hardware:
 ## Supported hardware
 
 The "XiaoZhi AI Box" sold as **OSTB XiaoZhi 3st / D-Solution 2.0"** (2-mic
-version):
+version). In Vietnam the same board is sold as the **Loa AI DS-02** (AI
+speaker DS-02: 48 × 40 × 25 mm, 600 mAh battery, five colours); see
+[docs/HARDWARE.md](docs/HARDWARE.md#retail-product-loa-ai-ds-02-vietnam).
 
 - ESP32-S3 **N16R8** (16 MB flash, 8 MB octal PSRAM)
 - 2.0" 296×240 SPI LCD, NV3030B/NV3023 controller

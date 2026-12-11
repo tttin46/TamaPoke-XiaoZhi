@@ -1,6 +1,30 @@
 # Hardware
 
 Target: **OSTB XiaoZhi 3st / D-Solution 2.0" 2-mic box** ("XiaoZhi AI Box").
+
+## Retail product: Loa AI DS-02 (Vietnam)
+
+In Vietnam this board is sold as the **"Loa Chatbot AI DS-02"** (AI speaker
+DS-02), a small desk box with a clock face, running the XiaoZhi assistant out
+of the box. Seller specifications:
+
+| | DS-02 |
+|---|---|
+| Size | 48 × 40 × 25 mm |
+| Screen | 2" touch LCD (296×240 in this firmware) |
+| Chip | ESP32-S3 N16R8 (16 MB flash, 8 MB PSRAM) |
+| Battery | 600 mAh |
+| Connectivity | Wi-Fi, USB-C (power, charging, flashing) |
+| Stock features | XiaoZhi AI voice chat, clock |
+| Colours | red, white, blue, yellow, black |
+
+Physical controls: the BOOT button and the two volume buttons on the side.
+Other "XiaoZhi" boxes on the market may look alike but use different screens
+or pins; check that yours shows "OSTB XiaoZhi 3st" / "D-Solution 2.0"" in its
+XiaoZhi firmware or has the ESP32-S3 N16R8 + 2" LCD listed above before
+flashing.
+
+## Board
 Pins come from the board's XiaoZhi ESP32 firmware configuration and are
 collected in [`main/port/pin_config.h`](../main/port/pin_config.h). Macro
 names match upstream TamaPoke's `pin_config.h`, so the game code did not

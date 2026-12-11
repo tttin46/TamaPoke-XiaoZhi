@@ -79,7 +79,24 @@ Khác biệt so với bản gốc:
 
 ## Phần cứng hỗ trợ
 
-Hộp "XiaoZhi AI" bán với tên **OSTB XiaoZhi 3st / D-Solution 2.0"** (bản 2 mic):
+Hộp "XiaoZhi AI" bán với tên **OSTB XiaoZhi 3st / D-Solution 2.0"** (bản 2 mic).
+Ở Việt Nam, mạch này được bán dưới tên **Loa AI DS-02** (Loa Chatbot AI DS-02):
+
+| | Loa AI DS-02 |
+|---|---|
+| Kích thước | 48 × 40 × 25 mm |
+| Màn hình | cảm ứng 2 inch LCD (firmware này dùng 296×240) |
+| Chip | ESP32-S3 N16R8 (16 MB flash, 8 MB PSRAM) |
+| Pin | 600 mAh |
+| Kết nối | WiFi, cổng USB-C (sạc, nạp firmware) |
+| Tính năng gốc | trò chuyện AI XiaoZhi, đồng hồ |
+| Màu sắc | đỏ, trắng, xanh, vàng, đen |
+
+Các loa "XiaoZhi" khác trên thị trường có thể trông giống nhưng khác màn hình
+hoặc chân cắm. Trước khi nạp, hãy chắc chắn máy của bạn đúng là DS-02 /
+OSTB XiaoZhi 3st.
+
+Thông số mạch:
 
 - ESP32-S3 **N16R8** (16 MB flash, 8 MB PSRAM)
 - Màn 2.0" 296×240 SPI, chip NV3030B/NV3023
