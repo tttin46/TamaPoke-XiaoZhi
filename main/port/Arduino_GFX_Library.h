@@ -305,6 +305,8 @@ public:
       long room16 = (long)n * 6 * textSize * SN * W16 / SD;
       while (s16 > 16 && (long)n * 6 * s16 * 8 > room16 * 9) s16 -= 8;
     }
+    // không bao giờ rộng hơn màn thật (chuỗi dài ở cỡ chữ to): lùi từng nấc 0.5x
+    while (!tiny && s16 > 16 && (long)n * 6 * s16 > (long)(PW - 8) * 16) s16 -= 8;
     int px16;
     if (cx == penLx && cy == penLy) {
       px16 = penPx16;

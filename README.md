@@ -1,6 +1,6 @@
 # TamaPoke for XiaoZhi AI Box
 
-![Version](https://img.shields.io/badge/version-1.0-8A2BE2)
+![Version](https://img.shields.io/badge/version-1.0.1-8A2BE2)
 ![Board](https://img.shields.io/badge/board-XiaoZhi%20AI%20Box%20(ESP32--S3)-E7352C?logo=espressif&logoColor=white)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-blue?logo=espressif&logoColor=white)
 ![Code](https://img.shields.io/badge/code-MIT-blue)
@@ -98,8 +98,8 @@ without changes to `main/port/pin_config.h` and `main/port/xz_display.cpp`.
 
 ## Quick start: flash the prebuilt firmware
 
-Download `tamapoke-xiaozhi-v1.0-full.bin` from the
-[v1.0 release](https://github.com/tttin46/TamaPoke-XiaoZhi/releases/tag/v1.0). It contains every Pokémon from
+Download `tamapoke-xiaozhi-vX.Y-full.bin` from the
+[latest release](https://github.com/tttin46/TamaPoke-XiaoZhi/releases/latest). It contains every Pokémon from
 Kanto to Alola (790, plus shinies).
 
 **In the browser (Chrome or Edge, no install):**
@@ -109,7 +109,7 @@ Kanto to Alola (790, plus shinies).
 2. Open <https://espressif.github.io/esptool-js/>, set the baud rate to
    460800, click **Connect** and pick the box's port.
 3. Click **Erase Flash** (needed the first time, it wipes XiaoZhi).
-4. Flash Address `0x0`, choose `tamapoke-xiaozhi-v1.0-full.bin`, click **Program**.
+4. Flash Address `0x0`, choose `tamapoke-xiaozhi-vX.Y-full.bin`, click **Program**.
 5. Press reset or replug the cable.
 
 **From the command line:**
@@ -117,7 +117,7 @@ Kanto to Alola (790, plus shinies).
 ```
 pip install esptool
 esptool --chip esp32s3 -p COM5 -b 460800 erase-flash
-esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 tamapoke-xiaozhi-v1.0-full.bin
+esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 tamapoke-xiaozhi-vX.Y-full.bin
 ```
 
 On first boot the box shows a **touch calibration** screen: tap the four `+`
@@ -201,14 +201,14 @@ tools/emu/        headless/SDL emulator for screenshots (Linux, macOS, WSL)
 partitions.csv    nvs, 4 MB app, 11.9 MB sprites
 ```
 
-## Known limitations in v1.0
+## Known limitations
 
-- LAN battle uses upstream's ESP-NOW code unchanged; it builds and starts, but
-  has not yet been tested between two boxes.
+- LAN battle: fixed in v1.0.1 (keepalive); a full fight between two boxes is
+  still being tested.
 - There is no RTC chip: the clock survives sleep and reset (saved every 10
   minutes) but must be set again after the battery runs flat.
-- A few small labels (battle move list, HP numbers, party names) are still
-  small on the 2" screen.
+- A few small labels (HP numbers in battle, party names) are still small on
+  the 2" screen.
 - The microphone (ES7210) is not used.
 
 ## License

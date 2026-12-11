@@ -4,7 +4,7 @@ Release files (from the [Releases](https://github.com/tttin46/TamaPoke-XiaoZhi/r
 
 | File | Address | Use |
 |---|---|---|
-| `tamapoke-xiaozhi-v1.0-full.bin` | `0x0` | everything in one image: first install |
+| `tamapoke-xiaozhi-vX.Y-full.bin` | `0x0` | everything in one image: first install |
 | `bootloader.bin` | `0x0` | first install only |
 | `partition-table.bin` | `0x8000` | first install only |
 | `tamapoke_xiaozhi.bin` | `0x20000` | the game (app) |
@@ -24,7 +24,7 @@ image.
 3. Open <https://espressif.github.io/esptool-js/>, baud rate 460800,
    **Connect**, choose the port.
 4. **Erase Flash**, wait for it to finish.
-5. Flash Address `0x0`, file `tamapoke-xiaozhi-v1.0-full.bin`, **Program**.
+5. Flash Address `0x0`, file `tamapoke-xiaozhi-vX.Y-full.bin`, **Program**.
 6. Reset or replug.
 
 ### With esptool
@@ -32,7 +32,7 @@ image.
 ```
 pip install esptool
 esptool --chip esp32s3 -p COM5 -b 460800 erase-flash
-esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 tamapoke-xiaozhi-v1.0-full.bin
+esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 tamapoke-xiaozhi-vX.Y-full.bin
 ```
 
 (`/dev/ttyACM0` on Linux, `/dev/cu.usbmodem*` on macOS.)

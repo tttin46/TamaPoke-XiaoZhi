@@ -1,6 +1,6 @@
 # TamaPoke for XiaoZhi AI Box
 
-![Version](https://img.shields.io/badge/version-1.0-8A2BE2)
+![Version](https://img.shields.io/badge/version-1.0.1-8A2BE2)
 ![Board](https://img.shields.io/badge/board-XiaoZhi%20AI%20Box%20(ESP32--S3)-E7352C?logo=espressif&logoColor=white)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-blue?logo=espressif&logoColor=white)
 ![Code](https://img.shields.io/badge/code-MIT-blue)
@@ -92,7 +92,7 @@ XiaoZhi khác dùng màn và chân khác, cần sửa `main/port/pin_config.h` v
 
 ## Nạp nhanh firmware có sẵn
 
-Tải `tamapoke-xiaozhi-v1.0-full.bin` ở trang [bản phát hành v1.0](https://github.com/tttin46/TamaPoke-XiaoZhi/releases/tag/v1.0).
+Tải `tamapoke-xiaozhi-vX.Y-full.bin` ở trang [bản phát hành mới nhất](https://github.com/tttin46/TamaPoke-XiaoZhi/releases/latest).
 Bản này có đủ Pokémon từ Kanto tới Alola (790 con, kèm shiny).
 
 **Trên trình duyệt (Chrome hoặc Edge, không cần cài gì):**
@@ -102,7 +102,7 @@ Bản này có đủ Pokémon từ Kanto tới Alola (790 con, kèm shiny).
 2. Mở <https://espressif.github.io/esptool-js/>, chọn baudrate 460800, bấm
    **Connect** và chọn cổng của hộp.
 3. Bấm **Erase Flash** (bắt buộc lần đầu, xoá firmware XiaoZhi).
-4. Flash Address `0x0`, chọn file `tamapoke-xiaozhi-v1.0-full.bin`, bấm **Program**.
+4. Flash Address `0x0`, chọn file `tamapoke-xiaozhi-vX.Y-full.bin`, bấm **Program**.
 5. Bấm reset hoặc cắm lại cáp.
 
 **Bằng dòng lệnh:**
@@ -110,7 +110,7 @@ Bản này có đủ Pokémon từ Kanto tới Alola (790 con, kèm shiny).
 ```
 pip install esptool
 esptool --chip esp32s3 -p COM5 -b 460800 erase-flash
-esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 tamapoke-xiaozhi-v1.0-full.bin
+esptool --chip esp32s3 -p COM5 -b 460800 write-flash 0x0 tamapoke-xiaozhi-vX.Y-full.bin
 ```
 
 Lần đầu bật máy sẽ hiện màn **hiệu chỉnh cảm ứng**: chạm lần lượt vào 4 dấu
@@ -192,14 +192,12 @@ flash. Chi tiết: [docs/SPRITES.md](docs/SPRITES.md).
 
 Tài liệu kỹ thuật trong `docs/` viết bằng tiếng Anh.
 
-## Hạn chế đã biết ở v1.0
+## Hạn chế đã biết
 
-- Đấu LAN dùng nguyên mã ESP-NOW của bản gốc; đã build và khởi động được
-  nhưng chưa thử giữa hai hộp.
+- Đấu LAN: đã sửa lỗi rớt kết nối ở v1.0.1; đang thử trọn một trận giữa hai hộp.
 - Board không có chip RTC: giờ vẫn chạy qua sleep và reset (lưu mỗi 10 phút),
   nhưng phải chỉnh lại sau khi pin cạn hẳn.
-- Vài nhãn nhỏ (danh sách chiêu khi đấu, số HP, tên trong đội hình) còn hơi
-  nhỏ trên màn 2".
+- Vài nhãn nhỏ (số HP khi đấu, tên trong đội hình) còn hơi nhỏ trên màn 2".
 - Chưa dùng micro (ES7210).
 
 ## Giấy phép

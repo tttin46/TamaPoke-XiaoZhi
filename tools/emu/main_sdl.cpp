@@ -253,6 +253,13 @@ static int shotMode(const char *screen, const char *out, int lvl, int iv, int de
   else if (!strcmp(screen, "btlmenu")) { startTrainerBattle(3, false); }
   else if (!strcmp(screen, "btlswitch")) { startTrainerBattle(3, false); btlMenu = 2; }
   else if (!strcmp(screen, "btlmoves")) { startTrainerBattle(3, false); btlMenu = 1; }
+  else if (!strcmp(screen, "btlsay")) {
+    startTrainerBattle(3, false);
+    extern char btlMsg[6][40]; extern uint8_t btlMsgCount;
+    snprintf(btlMsg[0], 40, "the rival left");
+    snprintf(btlMsg[1], 40, "CHARIZARD used DRAGON CLAW! Super eff.");
+    btlMsgCount = 2;
+  }
   else if (!strcmp(screen, "battleanim")) {
     startBattle(9, 50);
     btlFoe.hp = btlFoe.maxHp / 3;      // bar mid-drain

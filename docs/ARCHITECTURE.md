@@ -127,8 +127,10 @@ a region counts as present when its three starters are in flash.
 ## LAN battle
 
 `link.cpp` / `linknow.cpp` are upstream's ESP-NOW code, unchanged: fixed
-Wi-Fi channel 1, no access point or credentials. Both boxes should run
-the same version of this firmware. Not yet tested on two boxes in v1.0.
+Wi-Fi channel 1, no access point or credentials. v1.0.1 adds a keepalive
+(`LM_PING`): upstream sent nothing while both sides were idle in the lobby or
+the move menu, and the 12 s battle timeout then ended the fight before the
+first turn. Both boxes must run the same link protocol (`LINK_PROTO` 3).
 
 ## Emulator
 

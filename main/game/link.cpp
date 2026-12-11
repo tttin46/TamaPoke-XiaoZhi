@@ -242,6 +242,13 @@ void Link::tick(uint32_t now) {
     sendSquad(*this, resendSeq);
   } else if (txLive) {
     rawSend(*this, tx, txN);
+  } else if (state == LINK_READY || state == LINK_WAITING) {
+    // [xiaozhi] Keepalive. Once the squads are in, nothing was sent until
+    // somebody chose a move: the lobby ("ready!"), the time spent reading the
+    // move menu, and the host waiting on the guest were all silence, so after
+    // LINK_BATTLE_TIMEOUT_MS both sides declared the other gone ("the rival
+    // left") before the first turn. Any packet counts as proof of life.
+    put(*this, LM_PING, nullptr, 0);
   }
 }
 
@@ -348,6 +355,8 @@ void Link::onPacket(const uint8_t *buf, uint8_t len) {
       txLive = false;
       state = LINK_LOST;
       return;
+    case LM_PING:
+      return;                          // only proof of life (sawRx above)
     case LM_REMATCH:
       if (!theirsN || !mineN) return;
       rearm();

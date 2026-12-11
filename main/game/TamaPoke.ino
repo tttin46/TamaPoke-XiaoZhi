@@ -482,10 +482,27 @@ uint8_t btlMenu = 0;
 #define BTL_HIT_MS 420
 char btlMsg[6][40];
 uint8_t btlMsgCount = 0;   // queued lines; a tap shows the next
+#if XZ_RECT
+// [xiaozhi] màn chữ nhật: ô chọn chiêu to hơn, lấp phần trống phía dưới
+#define BTL_CELL_W 178
+#define BTL_CELL_H 64
+#define BTL_GRID_X 51
+#define BTL_GRID_Y 264
+#else
 #define BTL_CELL_W 160
 #define BTL_CELL_H 44
 #define BTL_GRID_X 69
 #define BTL_GRID_Y 274
+#endif
+#define BTL_GRID_W (BTL_CELL_W * 2 + 8)
+#define BTL_LBL_Y ((BTL_CELL_H - 16) / 2)   // size-2 label, centred in a cell
+#if XZ_RECT
+#define BTL_SAY_SIZE 2     // [xiaozhi] lời dẫn chữ to
+#define BTL_SAY_STEP 28
+#else
+#define BTL_SAY_SIZE 1
+#define BTL_SAY_STEP 18
+#endif
 #define BTL_CELL_X(i) (BTL_GRID_X + ((i) % 2) * (BTL_CELL_W + 8))
 #define BTL_CELL_Y(i) (BTL_GRID_Y + ((i) / 2) * (BTL_CELL_H + 8))
 
@@ -513,7 +530,11 @@ uint8_t btlMsgCount = 0;   // queued lines; a tap shows the next
 #define BTL_BACK_W 190
 #define BTL_BACK_H UI_TAP_MIN
 #define BTL_BACK_X (233 - BTL_BACK_W / 2)
+#if XZ_RECT
+#define BTL_BACK_Y 412   // [xiaozhi] dưới lưới ô to
+#else
 #define BTL_BACK_Y 384
+#endif
 #define BTL_HIT_X0(i) (BTL_CELL_X(i) - BTL_HIT_PAD)
 // The far edges stop one pixel short so the four boxes TILE: the gap between
 // two cells is split down the middle with no pixel left over and none shared.
@@ -630,6 +651,11 @@ static bool starterRegionDone = false;
 #define STARTER_ROW_Y 110
 #define STARTER_ROW_H 70
 #define STARTER_ROW_GAP 8
+// [xiaozhi] nút quay lại màn chọn vùng, dưới 3 hàng Pokémon khởi đầu
+#define STARTER_BACK_W 190
+#define STARTER_BACK_H 44
+#define STARTER_BACK_X (233 - STARTER_BACK_W / 2)
+#define STARTER_BACK_Y 356
 // boton-CTA de evolucion (centrado, mitad de pantalla)
 #define EVO_BTN_W 256
 #define EVO_BTN_H 64
@@ -1672,6 +1698,13 @@ void onTap(int16_t x, int16_t y) {
       }
       return;
     }
+    // [xiaozhi] nút quay lại: chọn lại vùng
+    if (x >= STARTER_BACK_X && x <= STARTER_BACK_X + STARTER_BACK_W &&
+        y >= STARTER_BACK_Y - 4 && y <= STARTER_BACK_Y + STARTER_BACK_H + 8) {
+      starterRegionDone = false;
+      sfxPlay(SFX_TAP);
+      return;
+    }
     for (int i = 0; i < starterCountShown(pet.region); i++) {
       int ry = STARTER_ROW_Y + i * (STARTER_ROW_H + STARTER_ROW_GAP);
       if (x >= 70 && x <= 396 && y >= ry && y <= ry + STARTER_ROW_H) {
@@ -2123,6 +2156,13 @@ void renderStarterSelect() {
     gfx->setCursor(178, ry + 24);
     gfx->print(de.name);
   }
+  // [xiaozhi] quay lại chọn vùng (trước đây đã chọn vùng là không đổi được nữa)
+  gfx->fillRoundRect(STARTER_BACK_X, STARTER_BACK_Y, STARTER_BACK_W, STARTER_BACK_H, 11, UI_TRACK);
+  gfx->drawRoundRect(STARTER_BACK_X, STARTER_BACK_Y, STARTER_BACK_W, STARTER_BACK_H, 11, UI_INK);
+  gfx->setTextColor(UI_INK);
+  gfx->setTextSize(2);
+  gfx->setCursor(CX - (int)strlen(T(S_BACK)) * 6, STARTER_BACK_Y + 14);
+  gfx->print(T(S_BACK));
   gfx->flush();
 }
 
@@ -3106,6 +3146,19 @@ void renderCardStats() {
 // looks the same wherever you meet it.
 // A filled chip in the type's own colour, label in whichever of black/white
 // reads on it. Returns its width so a caller can lay out beside it.
+#if XZ_RECT
+// [xiaozhi] chip hệ cỡ lớn cho ô chiêu cao trong trận
+static int drawTypeChipBig(int x, int y, uint8_t type) {
+  const char *nm = typeName(type);
+  int w = (int)strlen(nm) * 12 + 12;
+  gfx->fillRoundRect(x, y, w, 22, 6, typeColor(type));
+  gfx->setTextSize(2);
+  gfx->setTextColor(typeColorIsLight(type) ? UI_INK : UI_WHITE);
+  gfx->setCursor(x + 6, y + 3);
+  gfx->print(nm);
+  return w;
+}
+#endif
 int drawTypeChip(int x, int y, uint8_t type) {
   const char *nm = typeName(type);
   int w = (int)strlen(nm) * 6 + 10;
@@ -3897,35 +3950,37 @@ void renderBattle() {
                  (btlLinkHost ? (btlMyAct && !lan.hasPeerAct())
                               : (lan.state == LINK_WAITING));
   if (lanWait && !btlMsgCount) {
-    gfx->fillRoundRect(BTL_GRID_X, BTL_GRID_Y, 328, BTL_CELL_H * 2 + 8, 12, UI_WHITE);
-    gfx->drawRoundRect(BTL_GRID_X, BTL_GRID_Y, 328, BTL_CELL_H * 2 + 8, 12, UI_INK);
+    gfx->fillRoundRect(BTL_GRID_X, BTL_GRID_Y, BTL_GRID_W, BTL_CELL_H * 2 + 8, 12, UI_WHITE);
+    gfx->drawRoundRect(BTL_GRID_X, BTL_GRID_Y, BTL_GRID_W, BTL_CELL_H * 2 + 8, 12, UI_INK);
     gfx->setTextColor(UI_TRACK);
-    gfx->setTextSize(1);
+    gfx->setTextSize(BTL_SAY_SIZE);
     const char *w = T(S_LAN_WAITFOE);
-    gfx->setCursor(CX - (int)strlen(w) * 3, BTL_GRID_Y + 40);
+    gfx->setCursor(CX - (int)strlen(w) * 3 * BTL_SAY_SIZE, BTL_GRID_Y + BTL_CELL_H - 8);
     gfx->print(w);
   } else if (btlMsgCount) {            // narration takes over the menu area
-    gfx->fillRoundRect(BTL_GRID_X, BTL_GRID_Y, 328, BTL_CELL_H * 2 + 8, 12, UI_WHITE);
-    gfx->drawRoundRect(BTL_GRID_X, BTL_GRID_Y, 328, BTL_CELL_H * 2 + 8, 12, UI_INK);
+    gfx->fillRoundRect(BTL_GRID_X, BTL_GRID_Y, BTL_GRID_W, BTL_CELL_H * 2 + 8, 12, UI_WHITE);
+    gfx->drawRoundRect(BTL_GRID_X, BTL_GRID_Y, BTL_GRID_W, BTL_CELL_H * 2 + 8, 12, UI_INK);
     gfx->setTextColor(UI_INK);
-    gfx->setTextSize(1);
+    gfx->setTextSize(BTL_SAY_SIZE);
     for (uint8_t i = 0; i < btlMsgCount && i < 4; i++) {
-      gfx->setCursor(CX - (int)strlen(btlMsg[i]) * 3, BTL_GRID_Y + 14 + i * 18);
+      gfx->setCursor(CX - (int)strlen(btlMsg[i]) * 3 * BTL_SAY_SIZE,
+                     BTL_GRID_Y + 14 + i * BTL_SAY_STEP);
       gfx->print(btlMsg[i]);
     }
     gfx->setTextColor(UI_TRACK);
-    gfx->setCursor(CX - 30, BTL_GRID_Y + 84);
+    gfx->setTextSize(1);
+    gfx->setCursor(CX - 30, BTL_GRID_Y + BTL_CELL_H * 2 - 6);
     gfx->print("tap...");
   } else if (btlMenu == 0) {
     // FIGHT across the top, then POKEMON and RUN side by side. Three full-width
     // rows do not fit: the panel is round, and at that depth the chord is only
     // ~250 px. The lower two reuse the move grid's cells, so they inherit its
     // padded hit areas -- which is what made POKEMON hard to press before.
-    gfx->fillRoundRect(BTL_GRID_X, BTL_GRID_Y, 328, BTL_CELL_H, 10, UI_BG_DAY);
-    gfx->drawRoundRect(BTL_GRID_X, BTL_GRID_Y, 328, BTL_CELL_H, 10, UI_INK);
+    gfx->fillRoundRect(BTL_GRID_X, BTL_GRID_Y, BTL_GRID_W, BTL_CELL_H, 10, UI_BG_DAY);
+    gfx->drawRoundRect(BTL_GRID_X, BTL_GRID_Y, BTL_GRID_W, BTL_CELL_H, 10, UI_INK);
     gfx->setTextColor(UI_INK);
     gfx->setTextSize(2);
-    gfx->setCursor(CX - (int)strlen(T(S_FIGHT)) * 6, BTL_GRID_Y + 14);
+    gfx->setCursor(CX - (int)strlen(T(S_FIGHT)) * 6, BTL_GRID_Y + BTL_LBL_Y);
     gfx->print(T(S_FIGHT));
     const char *low[2] = { T(S_BTL_SWITCH), T(S_BTL_RUN) };
     for (int i = 0; i < 2; i++) {
@@ -3934,7 +3989,7 @@ void renderBattle() {
       gfx->drawRoundRect(x, y, BTL_CELL_W, BTL_CELL_H, 10, UI_INK);
       gfx->setTextColor(UI_INK);
       gfx->setTextSize(2);
-      gfx->setCursor(x + (BTL_CELL_W - (int)strlen(low[i]) * 12) / 2, y + 14);
+      gfx->setCursor(x + (BTL_CELL_W - (int)strlen(low[i]) * 12) / 2, y + BTL_LBL_Y);
       gfx->print(low[i]);
     }
   } else if (btlMenu == 2) {
@@ -3947,12 +4002,21 @@ void renderBattle() {
       gfx->fillRoundRect(x, y, BTL_CELL_W, BTL_CELL_H, 10, usable ? UI_BG_DAY : UI_TRACK);
       gfx->drawRoundRect(x, y, BTL_CELL_W, BTL_CELL_H, 10, usable ? UI_INK : 0x8410);
       gfx->setTextColor(usable ? UI_INK : 0x8410);
+#if XZ_RECT
+      gfx->setTextSize(2);     // [xiaozhi] tên và HP chữ to trong ô cao
+      gfx->setCursor(x + 10, y + 8);
+#else
       gfx->setTextSize(1);
       gfx->setCursor(x + 10, y + 10);
+#endif
       gfx->print(m.name);
       char hp[20];
       snprintf(hp, sizeof(hp), "%u/%u", m.hp, m.maxHp);
+#if XZ_RECT
+      gfx->setCursor(x + 10, y + 36);
+#else
       gfx->setCursor(x + 10, y + 28);
+#endif
       gfx->print(hp);
     }
   } else {
@@ -3964,17 +4028,28 @@ void renderBattle() {
       gfx->drawRoundRect(x, y, BTL_CELL_W, BTL_CELL_H, 10, UI_INK);
       if (!mv) continue;
       gfx->setTextColor(UI_INK);
+#if XZ_RECT
+      // [xiaozhi] tên chiêu chữ to, chip hệ ở nửa dưới ô cao
+      const int nameY = 8, chipY = 34;
+      gfx->setTextSize(2);
+#else
+      const int nameY = 12, chipY = 26;
       gfx->setTextSize(1);
-      gfx->setCursor(x + 10, y + 12);
+#endif
+      gfx->setCursor(x + 10, y + nameY);
       gfx->print(MOVE_TBL[mv].name);
       // Same chip as the move list: in a fight the type IS the decision, and
       // grey 6px text was the least visible thing on the busiest screen.
-      int cw = drawTypeChip(x + 10, y + 26, MOVE_TBL[mv].type);
+      #if XZ_RECT
+      int cw = drawTypeChipBig(x + 10, y + chipY, MOVE_TBL[mv].type);
+#else
+      int cw = drawTypeChip(x + 10, y + chipY, MOVE_TBL[mv].type);
+#endif
       if (hasStab(btlYou.dex, MOVE_TBL[mv].type) &&
           MOVE_TBL[mv].cat != MC_STATUS) {
-        gfx->setTextSize(1);
+        gfx->setTextSize(XZ_RECT ? 2 : 1);
         gfx->setTextColor(DEX_TBL[btlYou.dex].accent);
-        gfx->setCursor(x + 10 + cw + 4, y + 30);
+        gfx->setCursor(x + 10 + cw + 4, y + chipY + (XZ_RECT ? 0 : 4));
         gfx->print("+");
       }
     }
@@ -4097,7 +4172,7 @@ void battleTap(int16_t x, int16_t y) {
     return;
   }
   if (btlMenu == 0) {
-    if (x >= BTL_GRID_X - BTL_HIT_PAD && x <= BTL_GRID_X + 328 + BTL_HIT_PAD &&
+    if (x >= BTL_GRID_X - BTL_HIT_PAD && x <= BTL_GRID_X + BTL_GRID_W + BTL_HIT_PAD &&
         y >= BTL_HIT_Y0(0) && y <= BTL_HIT_Y1(0)) {
       sfxPlay(SFX_TAP);
       btlMenu = 1;                       // FIGHT

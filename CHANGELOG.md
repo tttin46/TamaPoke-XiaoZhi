@@ -1,5 +1,19 @@
 # Changelog
 
+## v1.0.1 (2026-12-11)
+
+- **LAN battle fix:** the link sent nothing between the squad exchange and the
+  first move, so after 12 s of silence (lobby, reading the move menu, the host
+  waiting for the guest) both boxes reported "the rival left" before the
+  first turn. Idle links now send a keepalive. Link protocol bumped to 3:
+  both boxes need v1.0.1.
+- Battle menu (gyms and LAN): taller FIGHT / POKEMON / RUN and move buttons
+  that fill the empty space below, move names and type chips in large text,
+  larger narration text.
+- Starter selection on a new game has a back button to choose the region
+  again.
+- Text never renders wider than the screen (long lines step down in size).
+
 ## v1.0 (2026-12-11)
 
 First release of TamaPoke for XiaoZhi AI Box, based on TamaPoke v3.11.
