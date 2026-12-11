@@ -1,6 +1,6 @@
 # TamaPoke for XiaoZhi AI Box
 
-![Version](https://img.shields.io/badge/version-1.0.1-8A2BE2)
+![Version](https://img.shields.io/badge/version-1.1.0-8A2BE2)
 ![Board](https://img.shields.io/badge/board-XiaoZhi%20AI%20Box%20(ESP32--S3)-E7352C?logo=espressif&logoColor=white)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-blue?logo=espressif&logoColor=white)
 ![Code](https://img.shields.io/badge/code-MIT-blue)
