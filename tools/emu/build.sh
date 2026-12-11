@@ -17,5 +17,5 @@ g++ -std=c++17 -O1 -w -I"$HERE" -I"$P" -I"$G" -I"$OUT" \
   "$OUT/sketch.cpp" "$G/gbsynth.cpp" "$G/pet.cpp" "$G/i18n.cpp" "$G/party.cpp" \
   "$G/battle.cpp" "$G/link.cpp" "$G/save.cpp" \
   "$HERE/wavout.cpp" "$HERE/host_impl.cpp" "$HERE/clock.cpp" "$HERE/main_sdl.cpp" \
-  "$HERE/xz_display_host.cpp" "$P/glcdfont.cpp" "$P/font35.cpp" "$P/xz_sprites.cpp" "$P/xz_care.cpp" "$P/xz_sfx.cpp" $SDLFLAGS -lz
+  "$HERE/xz_display_host.cpp" "$P/glcdfont.cpp" "$P/font35.cpp" "$P/xz_sprites.cpp" "$P/xz_care.cpp" "$P/xz_sfx.cpp" "$P/xz_voice.cpp" $SDLFLAGS -lz
 echo "built: $OUT/tamapoke-emu"

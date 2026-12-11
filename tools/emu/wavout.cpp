@@ -13,6 +13,8 @@
 #include "music.h"
 #include "audio.h"
 #include "xz_sfx.h"   // [xiaozhi] care cues + cries
+#include "xz_voice.h"
+#include "xz_sprites.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -61,6 +63,7 @@ static uint16_t gbNote(int semitonesAboveC4) {
 static GbSynth *g_xzSyn;
 static std::vector<int16_t> *g_xzOut;
 static void xzPump(uint32_t ms) { run(*g_xzSyn, *g_xzOut, ms); }
+static void xzPcm(const int16_t *p, size_t n) { g_xzOut->insert(g_xzOut->end(), p, p + n); }
 
 int wavMain(const char *path, const char *demo) {
   GbSynth syn;
@@ -79,6 +82,14 @@ int wavMain(const char *path, const char *demo) {
       xzCryRun(syn, (int16_t)dex, m, xzPump);
       run(syn, out, 500);
     }
+  } else if (d.rfind("voice", 0) == 0) {   // [xiaozhi] voice:<dex>: the species' cry from the image
+    int dex = d.size() > 6 ? atoi(d.c_str() + 6) : 25;
+    xzSprBegin();
+    if (xzCryClip((int16_t)dex, xzPcm)) out.insert(out.end(), GB_RATE / 2, 0);
+  } else if (d == "sfx") {                   // [xiaozhi] every effect in the image, in enum order
+    xzSprBegin();
+    for (uint8_t id = 0; id < SFX_COUNT; id++)
+      if (xzSfxClip(id, xzPcm)) out.insert(out.end(), GB_RATE * 2 / 5, 0);
   } else if (d == "duty") {
     // the four duty cycles on the same note, so the difference is obvious
     for (uint8_t dz = 0; dz < 4; dz++) {

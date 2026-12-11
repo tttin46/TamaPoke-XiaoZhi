@@ -41,8 +41,8 @@ extern Pet pet;
 #define CUE_GAP_MS 90000UL        // between any two calls
 
 enum { N_FOOD, N_JOY, N_ENE, N_HYG, N_COUNT };
-static const uint8_t NEED_SFX[N_COUNT] = { SFX_HUNGRY, SFX_BORED, SFX_YAWN, SFX_DIRTY };
-static const uint8_t NEED_MOOD[N_COUNT] = { CRY_SAD, CRY_SAD, CRY_TIRED, CRY_NORMAL };
+// the voice for each need (audio.cpp falls back to synth cue + cry)
+static const uint8_t NEED_MOOD[N_COUNT] = { CRY_HUNGRY, CRY_BORED, CRY_TIRED, CRY_DIRTY };
 // LED colour per need (dim: it is a status light, not a torch)
 static const uint8_t NEED_RGB[N_COUNT + 1][3] = {
   {40, 18, 0}, {36, 0, 24}, {0, 10, 40}, {0, 32, 28}, {48, 0, 0},   // last: alarm
@@ -113,9 +113,10 @@ static uint32_t intervalFor(uint16_t eta) {
   return m * MIN_MS;
 }
 
-static void cue(uint8_t sfx, uint8_t mood, bool screenOff, int ledNeed, uint32_t now) {
-  sfxPlay(sfx);
-  if (pet.speciesId > 0) sfxCry(pet.speciesId, screenOff ? CRY_CALL : mood);
+static void cue(uint8_t mood, bool screenOff, int ledNeed, uint32_t now) {
+  int16_t dex = pet.speciesId > 0 ? pet.speciesId : 0;
+  sfxCry(dex, mood);
+  if (screenOff && mood != CRY_ALARM) sfxCry(dex, CRY_CALL);   // and it calls for you
   gLastCue = now;
   gFlashUntil = now + 1500;          // a burst of flashes with the sound
   if (ledNeed >= 0) gLedNeed = ledNeed;
@@ -140,8 +141,7 @@ void xzCareTick(uint32_t now, bool screenOff, bool busy) {
   if (pet.sleeping != gWasSleeping) {
     gWasSleeping = pet.sleeping;
     if (gCalls && !screenOff && !busy) {
-      if (pet.sleeping) sfxPlay(SFX_LULLABY);
-      else { sfxPlay(SFX_MORNING); if (pet.speciesId > 0) sfxCry(pet.speciesId, CRY_HAPPY); }
+      sfxCry(pet.speciesId > 0 ? pet.speciesId : 0, pet.sleeping ? CRY_SLEEP : CRY_WAKE);
     }
   }
   // the egg: one crackle a minute before it hatches on its own (3 min)
@@ -149,7 +149,7 @@ void xzCareTick(uint32_t now, bool screenOff, bool busy) {
     if (!gEggSeen) { gEggSeen = true; gEggCalled = false; }
     if (!gEggCalled && pet.ageMinutes >= 2) {
       gEggCalled = true;
-      if (gCalls && !busy) sfxPlay(SFX_EGG);
+      if (gCalls && !busy) sfxCry(0, CRY_EGG);
     }
   } else {
     gEggSeen = false;
@@ -167,7 +167,7 @@ void xzCareTick(uint32_t now, bool screenOff, bool busy) {
   // total neglect: the runaway clock is running
   if (pet.inTotalNeglect()) {
     if (now >= gNextAlarm && now - gLastCue >= CUE_GAP_MS / 3) {
-      cue(SFX_ALARM, CRY_SAD, screenOff, N_COUNT, now);
+      cue(CRY_ALARM, screenOff, N_COUNT, now);
       gNextAlarm = now + ALARM_EVERY * MIN_MS;
     }
     ledTick(now, screenOff);
@@ -194,11 +194,31 @@ void xzCareTick(uint32_t now, bool screenOff, bool busy) {
   gLedNeed = worst;
 
   if (due >= 0 && now - gLastCue >= CUE_GAP_MS) {
-    cue(NEED_SFX[due], NEED_MOOD[due], screenOff, due, now);
+    cue(NEED_MOOD[due], screenOff, due, now);
     gNextAt[due] = now + intervalFor(dueEta);
     // the others wait at least a gap, so two needs do not call back to back
     for (int n = 0; n < N_COUNT; n++)
       if (n != due && gActive[n] && gNextAt[n] < now + CUE_GAP_MS) gNextAt[n] = now + CUE_GAP_MS;
   }
   ledTick(now, screenOff);
+}
+
+// ---- per-species voice pitch (xz_voice.h) ----
+#include "dex.h"
+#include "xz_voice.h"
+// Bigger, stronger and final-stage species get a deeper, slower voice; babies
+// and first stages a higher, quicker one. Base stat total stands in for size
+// (the dex has no weight), with a little per-species jitter so two species of
+// the same strength still differ.
+uint8_t xzSpeciesRate(int16_t dex) {
+  if (dex < 1 || dex > DEX_COUNT) return 100;
+  const DexEntry &e = DEX_TBL[dex];
+  int bst = e.bHp + e.bAtk + e.bDef + e.bSpe + e.bSpA + e.bSpD;
+  int r = 125 - (bst - 200) * 45 / 480;            // 200 -> 125, 680 -> 80
+  if (e.evolvesTo) r += 4;                          // not fully grown yet
+  uint32_t h = (uint32_t)dex * 2654435761u;
+  r += (int)((h >> 24) % 9) - 4;                    // +-4 %
+  if (r < 75) r = 75;
+  if (r > 130) r = 130;
+  return (uint8_t)r;
 }

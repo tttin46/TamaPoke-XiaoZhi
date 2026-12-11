@@ -31,6 +31,11 @@ NOTE: this MIT license covers ONLY the source code of this repository
     in this repository; they are taken from the upstream TamaPoke sprite packs
     at build time, and the prebuilt release firmware contains them for
     personal, NON-COMMERCIAL use only.
+  * Pokémon cries: © Nintendo / Game Freak / The Pokémon Company. Not stored
+    in this repository; tools/fetch_cries.py downloads them from the Pokémon
+    Showdown cry library at build time, and the prebuilt release firmware
+    contains them for personal, NON-COMMERCIAL use only.
+  * Sound effects in sfx/: CC0 (public domain), see sfx/CREDITS.md.
 
 This project is not affiliated with or endorsed by Nintendo, Game Freak,
 The Pokémon Company or the XiaoZhi project.

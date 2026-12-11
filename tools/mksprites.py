@@ -77,6 +77,9 @@ def read_pak(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--pak-dir', required=True)
+    ap.add_argument('--sfx', default='')      # [xiaozhi] effect clips (sfx/, tools/mkvoices.py)
+    ap.add_argument('--cries', default='')    # [xiaozhi] per-species cries (cries/, tools/fetch_cries.py)
+    ap.add_argument('--cry-rate', type=int, default=12000)
     ap.add_argument('--game', required=True, help='thư mục main/game (dex.h, trainers.h)')
     ap.add_argument('--out', required=True)
     ap.add_argument('--size', type=lambda s: int(s, 0), default=0xBE0000)
@@ -171,6 +174,18 @@ def main():
                 entries.append((0x8000 | d, sb))
     if 'thumbs.bin' in files:
         entries.append((0xFFFF, files['thumbs.bin']))
+    nsfx = ncry = 0
+    if (a.sfx and os.path.isdir(a.sfx)) or (a.cries and os.path.isdir(a.cries)):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import mkvoices
+        if a.sfx and os.path.isdir(a.sfx):
+            v = mkvoices.load_sfx(a.sfx)
+            entries += v
+            nsfx = len(v)
+        if a.cries and os.path.isdir(a.cries):
+            v = mkvoices.load_cries(a.cries, [k for k, _ in entries if k < 0x8000], a.cry_rate)
+            entries += v
+            ncry = len(v)
 
     entries.sort(key=lambda e: e[0])
     hdr = 8 + 16 * len(entries)
@@ -184,14 +199,15 @@ def main():
     img = b'XZSP' + struct.pack('<HH', 1, len(entries)) + table + b''.join(blobs)
     if len(img) > a.size:
         raise SystemExit(f'mksprites: ảnh sprite {len(img) / 1048576:.2f} MB vượt phân vùng '
-                         f'{a.size / 1048576:.2f} MB -- bỏ bớt vùng hoặc tắt shiny')
+                         f'{a.size / 1048576:.2f} MB -- bỏ bớt vùng, tắt shiny, hạ XZ_CRY_RATE hoặc tắt XZ_CRIES')
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'wb') as f:
         f.write(img)
     nmon = sum(1 for k, _ in entries if k < 0x8000)
     print(f'mksprites: {nmon} Pokémon ({", ".join(sorted(need))}), '
           f'shiny={"có" if a.shiny else "không"}, {len(img) / 1048576:.2f} MB / '
-          f'{a.size / 1048576:.2f} MB' + (f'; không có hình: {noart}' if noart else ''))
+          f'{a.size / 1048576:.2f} MB' + (f'; {nsfx} hiệu ứng' if nsfx else '') + (f'; {ncry} tiếng kêu' if ncry else '')
+          + (f'; không có hình: {noart}' if noart else ''))
 
 
 if __name__ == '__main__':

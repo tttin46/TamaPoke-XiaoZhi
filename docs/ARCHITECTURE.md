@@ -131,20 +131,41 @@ or LAN link, during an egg, a farewell or the starter pick, or with the
 **CALL** switch off (NVS key `tamapoke/call`). Falling asleep and waking up
 only sound with the screen on.
 
-**A call** = the need's cue + the species' cry (the "calling" mood when the
-screen is off). With the screen off the RGB LED on GPIO48 flashes in the
+**A call** = the species' own cry (see Sampled sounds below). With the screen off the RGB LED on GPIO48 flashes in the
 need's colour (food orange, joy pink, energy blue, hygiene cyan, alarm red)
 and then blinks once every 4 s until the need is cared for.
 
-**Cries** are generated from the dex number with a hash: base pitch
-240-800 Hz, one of four contours (arch, fall, warble, two-tone), pulse width,
-6-10 steps of 22-39 ms, an optional noise "growl" onset and an optional fifth
-on the second pulse channel. Moods bend the same voice (happy +22 % and
-rising, sad -18 % and falling, tired -28 % and slow, call = said twice). No
-cry data from the games is used.
+## Sampled sounds
 
-The audio queue carries 16-bit items: an SFX id, or `0x8000 | mood << 12 |
-dex` for a cry (`sfxCry()` in `audio.h`).
+All sounds live in the `sprites` partition next to the sprites, packed by
+`tools/mksprites.py` through `tools/mkvoices.py`, and are played by
+`main/port/xz_voice.cpp`:
+
+| Key | Content | Source |
+|---|---|---|
+| `0xC000 \| dex` | the species' cry | `cries/<dex>.wav`, fetched by `tools/fetch_cries.py` from the Pokémon Showdown cry library; only species in the build |
+| `0xE000 \| id << 4 \| variant` | effect `id` (= `enum Sfx`) | `sfx/<name>_<n>.wav`, CC0, made by `tools/sfx/make_sfx.py` |
+
+Each clip is "XZV1": a 16-byte header (magic, sample rate, sample count,
+initial predictor and step index) and IMA-ADPCM nibbles, zlib-compressed in
+the image like the sprites. The player decodes a clip into a heap buffer and
+resamples it to the 16 kHz I2S output with linear interpolation. Cries are
+stored at `XZ_CRY_RATE` (12 kHz by default), effects at 16 kHz.
+
+`audio.cpp` routes the queue:
+
+- an effect id plays a random variant of its clip, else the old synth tone;
+- `sfxCry(dex, mood)` plays the species' cry whatever the mood; with no cry
+  for that species, the `neutral` effect; with no clips at all, the synth cue
+  and a cry generated from the dex number (`xz_sfx.cpp`); the egg (dex 0)
+  uses the `egg` effect.
+
+`audioSerial()` counts every `sfxPlay` / `sfxCry`. `handleTouch()` reads it
+around each tap or swipe and plays `SFX_TAP` / `SFX_SWIPE` if the handler made
+no sound, so every touch is heard.
+
+The audio queue carries 16-bit items: an SFX id, or `0x8000 | mood << 10 |
+dex` for a cry.
 
 ## Clock, battery and buttons
 

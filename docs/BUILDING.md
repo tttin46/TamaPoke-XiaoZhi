@@ -29,6 +29,22 @@ it somewhere else, set **Thu muc chua sprites-\*.pak** in menuconfig to the
 `web` folder (absolute, or relative to this project). Only the packs of the
 regions you select must exist.
 
+## Get the species cries (optional)
+
+Each Pokémon voices its states with its own cry. The cries are not stored in
+this repository either (they are the games' audio). Fetch them once, with
+[ffmpeg](https://ffmpeg.org) in your PATH:
+
+```
+python tools/fetch_cries.py            # all 809 -> cries/<dex>.wav
+python tools/fetch_cries.py --only 1-151
+```
+
+Only the species that go into the firmware are packed, so fetching all of them
+costs no flash. A species without a cry plays one neutral sound instead, and a
+build without `cries/` falls back to that for everyone. The CC0 sound effects
+(`sfx/`) are in the repository and need nothing.
+
 ## Build and flash
 
 Open an ESP-IDF terminal ("ESP-IDF 5.5 CMD" on Windows, or `. export.sh`):
@@ -84,6 +100,16 @@ them, so they rarely need changing.
 | `XZ_SPR_SHINY` | on | add shiny variants |
 
 See [SPRITES.md](SPRITES.md) for the rules and sizes.
+
+### Am thanh (sound)
+
+| Option | Default | Meaning |
+|---|---|---|
+| `XZ_CRIES` | on | pack each species' cry from `XZ_CRY_DIR` |
+| `XZ_CRY_DIR` | `cries` | folder with `<dex>.wav` (tools/fetch_cries.py) |
+| `XZ_CRY_RATE` | 12000 | cry sample rate. At 12 kHz all 790 Pokémon + shinies + cries take 10.8 of the 11.9 MB partition; 16000 only fits without shinies or with fewer regions |
+| `XZ_SFX` | on | pack the CC0 effect clips |
+| `XZ_SFX_DIR` | `sfx` | folder with `<effect>_<n>.wav` |
 
 ## Building without internet access to Espressif servers
 

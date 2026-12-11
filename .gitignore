@@ -8,3 +8,6 @@ __pycache__/
 *.ppm
 # released binaries go to GitHub Releases, not into git
 *.bin
+
+# per-species cries are fetched by tools/fetch_cries.py (copyrighted, not redistributed)
+cries/

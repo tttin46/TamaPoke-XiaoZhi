@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include "xz_sprites.h"
 // Host versions of the three hardware modules. The sprite loader is the real
 // TPK2/TPTH parser, just reading from a directory instead of the SD card.
@@ -139,8 +140,17 @@ bool pwrShortPressed() { return false; }
 
 // --- audio (silent) ---
 void audioBegin() {}
-void sfxPlay(uint8_t) {}
-void sfxCry(int16_t, uint8_t) {}   // [xiaozhi]
+// [xiaozhi] silent, but counted (audioSerial) and logged with XZ_SNDLOG=1
+static uint32_t g_sndSerial = 0;
+uint32_t audioSerial() { return g_sndSerial; }
+void sfxPlay(uint8_t id) {
+  g_sndSerial++;
+  if (getenv("XZ_SNDLOG")) fprintf(stderr, "snd sfx %u\n", id);
+}
+void sfxCry(int16_t dex, uint8_t mood) {
+  g_sndSerial++;
+  if (getenv("XZ_SNDLOG")) fprintf(stderr, "snd cry %d mood %u\n", dex, mood);
+}
 // no radio here; the protocol itself is exercised by tests/link_test.cpp
 struct Link;
 // No radio here at all, which is why lossy_test drives Link directly instead

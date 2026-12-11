@@ -1,5 +1,29 @@
 # Changelog
 
+## v1.2.0 (2026-12-11)
+
+- **Every state uses the species' own cry.** Hungry, bored, tired, dirty,
+  about to run away, ready to evolve, falling asleep, waking up and being
+  petted all play the Pokémon's real cry, unchanged, instead of the
+  synthesised voice. Cries come from the Pokémon Showdown cry library
+  (`tools/fetch_cries.py`, needs ffmpeg) and are packed only for the species
+  in the build, at 12 kHz IMA-ADPCM: all 790 + shinies + cries fit in the
+  sprite partition (10.8 / 11.9 MB). A species without a cry plays one
+  neutral sound.
+- **Every action has a sound**, sampled from two CC0 creature packs (82
+  clips, 0.3 MB, `sfx/`): any button press, VOL and power buttons, back,
+  swipes, eating, bath, lights, tapping and hatching the egg, the three
+  training minigames (hit, miss, punching bag), battles (hit, special move,
+  status, super effective, faint, victory), level up, medals, evolution. A
+  touch whose handler makes no sound of its own plays a tap or swipe sound.
+  Effects with several clips pick one at random.
+- New menuconfig menu **Am thanh**: `XZ_CRIES`, `XZ_CRY_DIR`, `XZ_CRY_RATE`,
+  `XZ_SFX`, `XZ_SFX_DIR`. Without clips the old synth sounds still play.
+- Cries are not stored in git (they are the games' audio); sound effects are
+  CC0 (`sfx/CREDITS.md`). Release binaries include both.
+- Emulator: `--demo sfx` and `--demo voice:<dex>` render the sampled sounds
+  from the image named by `XZ_SPRITES`; `XZ_SNDLOG=1` logs every sound call.
+
 ## v1.1.0 (2026-12-11)
 
 - **Care calls**, inspired by the Pokémon Friends Poké Ball: the Pokémon tells

@@ -21,6 +21,15 @@ enum Sfx : uint8_t {
   SFX_SUPER,    // super effective
   SFX_FAINT,    // something goes down
   SFX_VICTORY,  // the fight is won
+  // [xiaozhi] every activity has a sound (sampled CC0 clips, sfx/ in the repo)
+  SFX_BACK,     // leave a screen / minigame
+  SFX_SWIPE,    // page or screen swipe
+  SFX_BATH,     // bath bubbles
+  SFX_LIGHT,    // lights on/off, screen on/off
+  SFX_MISS,     // minigame miss
+  SFX_PUNCH,    // training sack hit
+  SFX_EGGTAP,   // tapping the egg
+  SFX_NEUTRAL,  // a species with no cry in flash: one neutral creature sound
   // [xiaozhi] status cues (port/xz_sfx.cpp)
   SFX_XZ_FIRST,
   SFX_HUNGRY = SFX_XZ_FIRST,  // food running low: stomach rumble
@@ -35,10 +44,16 @@ enum Sfx : uint8_t {
   SFX_COUNT
 };
 
-// [xiaozhi] a Pokemon's own cry, synthesised from its dex number (no sampled
-// data), in a few moods
-enum CryMood : uint8_t { CRY_NORMAL = 0, CRY_HAPPY, CRY_SAD, CRY_TIRED, CRY_CALL };
-void sfxCry(int16_t dex, uint8_t mood);
+// [xiaozhi] the Pokemon's voice. With the species' cry in flash
+// (port/xz_voice.cpp) that cry is played, the same for every mood; without it
+// a neutral effect clip (SFX_NEUTRAL); with no clips at all the synth cue and cry.
+enum CryMood : uint8_t {
+  CRY_NORMAL = 0, CRY_HAPPY, CRY_SAD, CRY_TIRED, CRY_CALL,
+  CRY_HUNGRY, CRY_BORED, CRY_DIRTY, CRY_ALARM, CRY_EVO,
+  CRY_SLEEP, CRY_WAKE, CRY_EGG, CRY_GIGGLE, CRY_STARTLE,
+  CRY_KINDS
+};
+void sfxCry(int16_t dex, uint8_t mood);   // dex 0 = no species (egg): neutral pitch
 
 // Background music. One square-wave voice and a single blocking audio task, so
 // this is not mixed with the effects -- the task plays the tune a note at a
@@ -54,5 +69,8 @@ uint8_t audioVolume();
 
 void audioBegin();          // init ES8311 + I2S + amplificador + tarea de audio
 void sfxPlay(uint8_t id);   // encola un efecto (no bloquea el loop)
+// [xiaozhi] bumps on every sfxPlay/sfxCry: lets the touch handler add a tap
+// sound to a gesture whose handler made none, so every press is heard.
+uint32_t audioSerial();
 void audioSetEnabled(bool on);
 bool audioEnabled();

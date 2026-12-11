@@ -1,6 +1,6 @@
 # TamaPoke for XiaoZhi AI Box
 
-![Version](https://img.shields.io/badge/version-1.1.0-8A2BE2)
+![Version](https://img.shields.io/badge/version-1.2.0-8A2BE2)
 ![Board](https://img.shields.io/badge/board-XiaoZhi%20AI%20Box%20(ESP32--S3)-E7352C?logo=espressif&logoColor=white)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-blue?logo=espressif&logoColor=white)
 ![Code](https://img.shields.io/badge/code-MIT-blue)
@@ -27,7 +27,9 @@ cho màn chữ nhật, sprite lưu trong flash và hệ thống build bằng ESP
 > **Dự án cá nhân của người hâm mộ, phi thương mại.** Mã nguồn theo giấy phép
 > MIT. Tên và hình Pokémon thuộc © Nintendo / Game Freak / The Pokémon Company;
 > hình pixel lấy từ [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab)
-> (CC BY-NC 4.0). Không bán thiết bị hay firmware làm từ dự án này.
+> (CC BY-NC 4.0). Tiếng kêu các loài thuộc © Nintendo / Game Freak / The Pokémon
+> Company, tải từ thư viện Pokémon Showdown lúc build và không lưu trong repo.
+> Hiệu ứng âm thanh là CC0 ([sfx/CREDITS.md](sfx/CREDITS.md)). Không bán thiết bị hay firmware làm từ dự án này.
 
 > **Nạp firmware này sẽ xoá firmware trợ lý AI XiaoZhi.** Muốn dùng lại
 > XiaoZhi thì nạp lại firmware gốc của XiaoZhi.
@@ -63,10 +65,13 @@ Giữ đầy đủ tính năng của TamaPoke v3.11:
 - **Đấu LAN:** hai hộp đấu với nhau qua ESP-NOW, không cần router hay cài đặt
   WiFi.
 - **Pokédex** có ảnh thu nhỏ, **6 ngôn ngữ giao diện**, đồng hồ và mức pin.
-- **Gọi chăm sóc (mới trong bản port):** Pokémon gọi bạn bằng âm báo, tiếng kêu
-  riêng của loài và đèn LED khi đói, buồn, mệt hay bẩn; chu kỳ nhắc tính theo
-  tốc độ tụt chỉ số của game. Bật/tắt: cài đặt (vuốt xuống) → CALL ON/OFF.
-  Nghe thử trong [docs/audio-preview](docs/audio-preview).
+- **Gọi chăm sóc (mới trong bản port):** Pokémon gọi bạn bằng tiếng kêu của
+  chính nó và đèn LED khi đói, buồn, mệt hay bẩn; chu kỳ nhắc tính theo tốc độ
+  tụt chỉ số của game. Bật/tắt: cài đặt (vuốt xuống) → CALL ON/OFF.
+- **Âm thanh thật (v1.2):** mọi trạng thái phát tiếng kêu gốc của loài (lấy từ
+  thư viện tiếng kêu của Pokémon Showdown); mọi thao tác, từ bấm nút bất kỳ tới
+  cho ăn, tắm, trò luyện tập và chiến đấu, đều có hiệu ứng âm thanh lấy từ hai
+  bộ CC0. Nghe thử trong [docs/audio-preview](docs/audio-preview).
 
 Khác biệt so với bản gốc:
 
@@ -179,6 +184,7 @@ Tóm tắt (chi tiết, build không cần mạng và emulator ở
 #    CẠNH thư mục này để có ../TamaPoke-main/web/sprites-*.pak
 git clone https://github.com/tttin46/TamaPoke-XiaoZhi
 cd TamaPoke-XiaoZhi
+python tools/fetch_cries.py   # 3. tuỳ chọn: tải tiếng kêu các loài vào cries/ (cần ffmpeg)
 idf.py set-target esp32s3
 idf.py menuconfig        # mục "TamaPoke (Xiaozhi 3st)": màn, cảm ứng, chọn Pokémon
 idf.py build

@@ -90,4 +90,38 @@ menu "TamaPoke (Xiaozhi 3st)"
                 phan vung sprites rong 11.9 MB.
     endmenu
 
+    menu "Am thanh"
+        config XZ_CRIES
+            bool "Nap tieng keu rieng cua tung loai"
+            default y
+            help
+                Tieng keu goc cua moi loai (thu muc ben duoi, <dex>.wav, tai bang
+                tools/fetch_cries.py; khong co trong repo vi co ban quyen). Chi
+                nap loai da chon o menu "Pokemon nap vao firmware". Pokemon phat
+                tieng keu nay cho moi trang thai (doi, buon, buon ngu...).
+                Tat hoac thieu file thi dung tieng tong hop kieu Game Boy.
+        config XZ_CRY_DIR
+            string "Thu muc tieng keu"
+            depends on XZ_CRIES
+            default "cries"
+        config XZ_CRY_RATE
+            int "Tan so mau tieng keu (Hz)"
+            depends on XZ_CRIES
+            range 8000 16000
+            default 12000
+            help
+                12000: ca 790 loai + shiny + tieng keu vua phan vung (~10.8 MB).
+                16000 hay hon nhung chi vua khi tat shiny hoac bot vung.
+        config XZ_SFX
+            bool "Nap bo hieu ung am thanh CC0"
+            default y
+            help
+                Tieng bam nut, an, tam, tro choi, chien dau... tu hai goi CC0
+                tren OpenGameArt (thu muc sfx/, tools/sfx/make_sfx.py).
+        config XZ_SFX_DIR
+            string "Thu muc hieu ung"
+            depends on XZ_SFX
+            default "sfx"
+    endmenu
+
 endmenu

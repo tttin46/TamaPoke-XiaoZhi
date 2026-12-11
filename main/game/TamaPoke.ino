@@ -788,14 +788,13 @@ void loop() {
   static bool wasEvoReady = false;
   bool evoReady = pet.wantEvolveButton();
   if (evoReady && !wasEvoReady) {   // [xiaozhi] its own cue + a happy cry
-    sfxPlay(SFX_EVOREADY);
-    sfxCry(pet.speciesId, CRY_HAPPY);
+    sfxCry(pet.speciesId, CRY_EVO);
   }
   wasEvoReady = evoReady;
   // aviso sombrio cuando el bicho esta a punto de escaparse por abandono
   static bool wasRunReady = false;
   bool runReady = pet.canRunawayNow();
-  if (runReady && !wasRunReady) sfxPlay(SFX_ALARM);   // [xiaozhi]
+  if (runReady && !wasRunReady) sfxCry(pet.speciesId, CRY_ALARM);   // [xiaozhi]
   wasRunReady = runReady;
   xzCareTick(now, screenOff, battleOpen || lan.live());   // [xiaozhi] care calls
 
@@ -838,6 +837,7 @@ void loop() {
     lastPwr = now;
     if (pwrShortPressed()) {
       screenOff = !screenOff;
+      sfxPlay(SFX_LIGHT);   // [xiaozhi]
       pet.setScreenOff(screenOff);   // asleep only if it is also night
       if (!screenOff) lastInteract = now;
     }
@@ -1195,7 +1195,8 @@ void handleTouch() {
     if (pressed && !wasPressed) {
       lastInteract = millis();
       if (y < 72) leaveSack();       // tocar arriba = salir, conservando lo ganado
-      else sackTap();
+      else if (millis() < sackUntil) { sackTap(); sfxPlay(SFX_PUNCH); }   // [xiaozhi]
+      else sfxPlay(SFX_TAP);
     }
     wasPressed = pressed;
     return;
@@ -1229,15 +1230,20 @@ void handleTouch() {
         !pet.isEgg() && !confirmUntil && !pet.ceremony) {
       confirmUntil = millis() + 10000;
       holdFired = true;
+      sfxPlay(SFX_DENY);   // [xiaozhi]
     }
   } else if (wasPressed) {  // levanta el dedo: resolver gesto
     lastInteract = millis();
     int dx = tXl - tX0, dy = tYl - tY0;
     uint32_t dt = millis() - tStart;
     if (!holdFired && !swallowGesture) {
-      if (abs(dx) > 80 && abs(dy) < 70 && dt < 800) onSwipe(dx > 0 ? 1 : -1);
-      else if (abs(dy) > 80 && abs(dx) < 70 && dt < 800) onSwipeV(dy > 0 ? 1 : -1);
+      uint32_t heard = audioSerial();   // [xiaozhi] every gesture makes a sound
+      uint8_t cue = SFX_TAP;
+      if (abs(dx) > 80 && abs(dy) < 70 && dt < 800) { onSwipe(dx > 0 ? 1 : -1); cue = SFX_SWIPE; }
+      else if (abs(dy) > 80 && abs(dx) < 70 && dt < 800) { onSwipeV(dy > 0 ? 1 : -1); cue = SFX_SWIPE; }
       else if (dt < 1500 && abs(dx) < 40 && abs(dy) < 40) onTap(tX0, tY0);
+      else cue = 0xFF;
+      if (cue != 0xFF && audioSerial() == heard) sfxPlay(cue);
     }
   }
   wasPressed = pressed;
@@ -1977,7 +1983,7 @@ void onTap(int16_t x, int16_t y) {
     // and a near miss is swallowed rather than counted, since three taps hatch
     if (eggRegionTap(x, y)) return;
     pet.eggTap();
-    sfxPlay(SFX_TAP);
+    sfxPlay(SFX_EGGTAP);   // [xiaozhi]
     return;
   }
   // boton de evolucion: abre el dialogo evolucionar/mantener
@@ -2002,7 +2008,7 @@ void onTap(int16_t x, int16_t y) {
     int dx = x - buttons[i].cx, dy = y - buttons[i].cy;
     if (dx * dx + dy * dy <= BTN_HIT * BTN_HIT) {
       if (uiButtonDisabled(i)) { sfxPlay(SFX_DENY); return; }
-      sfxPlay(SFX_TAP);
+      sfxPlay(i == BTN_LIGHT ? SFX_LIGHT : i == BTN_BATH ? SFX_BATH : SFX_TAP);   // [xiaozhi]
       if (i == BTN_FOOD) feedMenuUntil = millis() + 6000;
       else if (i == BTN_LIGHT) pet.toggleLight();
       else if (i == BTN_BATH) startBath();
@@ -2021,8 +2027,7 @@ void onTap(int16_t x, int16_t y) {
   if (inPetZone(x, y)) {
     pet.caress();
     if (!pet.sleeping) {
-      sfxPlay(SFX_HEART);
-      sfxCry(pet.speciesId, CRY_HAPPY);   // [xiaozhi] its own voice
+      sfxCry(pet.speciesId, CRY_GIGGLE);   // [xiaozhi] its own voice (heart chime + cry without the voice set)
     }
   }
 }
@@ -2511,14 +2516,17 @@ void respawnBall() {
 // happiness, and a pet that just played should be happier for it. The
 // gameOver/over guards stop a swipe during the results screen paying twice.
 void leaveGame() {
+  sfxPlay(SFX_BACK);   // [xiaozhi]
   if (!gameOverUntil) pet.playResult(gameScore);
   gameOpen = false;
 }
 void leaveSack() {
+  sfxPlay(SFX_BACK);   // [xiaozhi]
   if (!sackOverUntil) pet.trainStrength(sackHits);
   sackOpen = false;
 }
 void leaveSpeed() {
+  sfxPlay(SFX_BACK);   // [xiaozhi]
   if (!spdOverUntil) pet.trainSpeed(spdHits);
   spdOpen = false;
 }
@@ -2578,6 +2586,7 @@ void stepGame() {
     return;
   }
   if (ballY > 384) {  // al suelo
+    sfxPlay(SFX_MISS);   // [xiaozhi]
     if (++gameMisses >= 3) {
       gameNewHi = (gameScore > pet.gameHi);
       pet.playResult(gameScore);  // actualiza el record y da felicidad
@@ -4456,7 +4465,7 @@ void spdTap(int16_t x, int16_t y) {
   int dx = x - spdX, dy = y - spdY;
   if (dx * dx + dy * dy <= (SPD_R + 14) * (SPD_R + 14)) {
     spdHits++;
-    sfxPlay(SFX_TAP);
+    sfxPlay(SFX_PLAY);   // [xiaozhi]
     spdSpawn();
   }
 }
@@ -4509,6 +4518,7 @@ void renderSpeed() {
   // target expired?
   if (now - spdBorn > spdLife()) {
     spdMisses++;
+    sfxPlay(SFX_MISS);   // [xiaozhi]
     spdSpawn();
   }
 

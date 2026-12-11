@@ -41,6 +41,31 @@ if(NOT IS_ABSOLUTE "${XZ_PAK_DIR}")
 endif()
 file(GLOB XZ_PAKS "${XZ_PAK_DIR}/sprites-*.pak")
 set(XZ_SPR_BIN ${CMAKE_BINARY_DIR}/sprites.bin)
+# [xiaozhi] effect clips (sfx/) and per-species cries (cries/) go into the same image
+set(XZ_SND_ARGS "")
+set(XZ_SND_FILES "")
+foreach(K SFX CRY)
+    if(K STREQUAL "SFX")
+        set(ON ${CONFIG_XZ_SFX})
+        set(DIR "${CONFIG_XZ_SFX_DIR}")
+        set(OPT --sfx)
+    else()
+        set(ON ${CONFIG_XZ_CRIES})
+        set(DIR "${CONFIG_XZ_CRY_DIR}")
+        set(OPT --cries)
+    endif()
+    if(ON)
+        if(NOT IS_ABSOLUTE "${DIR}")
+            set(DIR "${PROJECT_DIR}/${DIR}")
+        endif()
+        list(APPEND XZ_SND_ARGS ${OPT} ${DIR})
+        file(GLOB F "${DIR}/*.wav")
+        list(APPEND XZ_SND_FILES ${F})
+    endif()
+endforeach()
+if(CONFIG_XZ_CRIES)
+    list(APPEND XZ_SND_ARGS --cry-rate ${CONFIG_XZ_CRY_RATE})
+endif()
 if(CONFIG_XZ_SPR_EVO)
     set(XZ_EVO 1)
 else()
@@ -62,8 +87,8 @@ add_custom_command(
             --pak-dir ${XZ_PAK_DIR} --game ${CMAKE_CURRENT_SOURCE_DIR}/game
             --out ${XZ_SPR_BIN} --size 0xBE0000
             --regions "${XZ_REGIONS}" --list "${CONFIG_XZ_SPR_LIST}"
-            --evo ${XZ_EVO} --gyms ${XZ_GYMS} --shiny ${XZ_SHINY}
-    DEPENDS ${PROJECT_DIR}/tools/mksprites.py ${XZ_SDKCONFIG} ${XZ_PAKS}
+            --evo ${XZ_EVO} --gyms ${XZ_GYMS} --shiny ${XZ_SHINY} ${XZ_SND_ARGS}
+    DEPENDS ${PROJECT_DIR}/tools/mksprites.py ${PROJECT_DIR}/tools/mkvoices.py ${XZ_SDKCONFIG} ${XZ_PAKS} ${XZ_SND_FILES}
             ${CMAKE_CURRENT_SOURCE_DIR}/game/dex.h ${CMAKE_CURRENT_SOURCE_DIR}/game/trainers.h
     VERBATIM)
 add_custom_target(xz_sprites ALL DEPENDS ${XZ_SPR_BIN})

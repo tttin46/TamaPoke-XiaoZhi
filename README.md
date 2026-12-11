@@ -1,6 +1,6 @@
 # TamaPoke for XiaoZhi AI Box
 
-![Version](https://img.shields.io/badge/version-1.1.0-8A2BE2)
+![Version](https://img.shields.io/badge/version-1.2.0-8A2BE2)
 ![Board](https://img.shields.io/badge/board-XiaoZhi%20AI%20Box%20(ESP32--S3)-E7352C?logo=espressif&logoColor=white)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5-blue?logo=espressif&logoColor=white)
 ![Code](https://img.shields.io/badge/code-MIT-blue)
@@ -28,6 +28,9 @@ build.
 > **Personal, non-commercial fan project.** The code is MIT. Pokémon names and
 > sprites are © Nintendo / Game Freak / The Pokémon Company; the pixel art comes
 > from [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) (CC BY-NC 4.0).
+> Species cries are © Nintendo / Game Freak / The Pokémon Company, fetched from
+> the Pokémon Showdown library at build time and not stored here. Sound effects
+> are CC0 ([sfx/CREDITS.md](sfx/CREDITS.md)).
 > Do not sell devices or firmware built from this project.
 
 > **Flashing this firmware erases the XiaoZhi AI assistant firmware.** You can
@@ -68,9 +71,13 @@ Everything from TamaPoke v3.11 is kept:
 - **LAN battle:** two boxes battle each other over ESP-NOW, no Wi-Fi router or
   setup needed.
 - **Pokédex** with thumbnails, **6 UI languages**, a clock and battery gauge.
-- **Care calls (new in this port):** the Pokémon calls you with a status sound,
-  its own cry and the RGB LED when it gets hungry, bored, tired or dirty, timed
-  from the game's own decay rates. Switch: settings → CALL ON/OFF. Listen in
+- **Care calls (new in this port):** the Pokémon calls you with its own cry and
+  the RGB LED when it gets hungry, bored, tired or dirty, timed from the game's
+  own decay rates. Switch: settings → CALL ON/OFF.
+- **Real sounds (v1.2):** every state is voiced by the species' own cry (from
+  the Pokémon Showdown cry library), and every action, from any button press
+  to feeding, bathing, the training minigames and battles, plays a sampled
+  creature sound from two CC0 packs. Listen in
   [docs/audio-preview](docs/audio-preview).
 
 What changes on this hardware:
@@ -170,6 +177,7 @@ Short version (details, offline builds and the emulator are in
 #    it NEXT TO this folder, so that ../TamaPoke-main/web/sprites-*.pak exists
 git clone https://github.com/tttin46/TamaPoke-XiaoZhi
 cd TamaPoke-XiaoZhi
+python tools/fetch_cries.py   # 3. optional: species cries into cries/ (needs ffmpeg)
 idf.py set-target esp32s3
 idf.py menuconfig        # "TamaPoke (Xiaozhi 3st)": screen, touch, Pokémon
 idf.py build

@@ -3,6 +3,7 @@
 #include "music.h"
 #include "pin_config.h"
 #include "xz_sfx.h"   // [xiaozhi] status cues + cries
+#include "xz_voice.h" // [xiaozhi] sampled voices
 #include <Arduino.h>
 #include <Wire.h>
 #include <ESP_I2S.h>
@@ -188,6 +189,52 @@ static void pump(uint32_t ms) {
   }
 }
 
+// [xiaozhi] PCM from the voice set straight to the codec (L = R)
+static void pcmOut(const int16_t *p, size_t n) {
+  for (size_t i = 0; i < n; i++) { buf[i * 2] = p[i]; buf[i * 2 + 1] = p[i]; }
+  i2s.write((uint8_t *)buf, n * 4);
+}
+
+// [xiaozhi] a voice: the sampled clip if the set has one, else the synth.
+// Synth fallback per mood: a cue (or none) and a cry mood.
+static void synthCue(uint8_t c) {        // an old-style tone effect
+  const SfxDef &d = SFX[c];
+  for (uint8_t i = 0; i < d.len; i++) {
+    uint16_t f = hzToGb(d.n[i].f);
+    if (c == SFX_HIT || c == SFX_FAINT)
+      gSyn.noise(13, -1, 2, d.n[i].ms, (uint16_t)(4 + i * 4));
+    else if (f)
+      gSyn.note(0, f, 1, 14, -1, 4, d.n[i].ms);
+    else
+      gSyn.silence(0);
+    pump(d.n[i].ms);
+  }
+}
+
+// [xiaozhi] any effect: the sampled clip if the image has it, else the synth
+static void effect(uint8_t id) {
+  if (!gVol) return;
+  if (xzSfxClip(id, pcmOut)) return;
+  if (id >= SFX_XZ_FIRST) { xzSfxRun(gSyn, id, pump); return; }
+  static const uint8_t SYN[SFX_XZ_FIRST - SFX_BACK] = {   // new effects without a tone of their own
+    SFX_TAP, SFX_TAP, SFX_EAT, SFX_TAP, SFX_DENY, SFX_HIT, SFX_TAP, SFX_HEART };
+  synthCue(id >= SFX_BACK ? SYN[id - SFX_BACK] : id);
+}
+
+static void voice(int16_t dex, uint8_t mood) {
+  if (!gVol || mood >= CRY_KINDS) return;
+  if (dex > 0 && xzCryClip(dex, pcmOut)) return;     // its own cry, whatever the mood
+  if (dex > 0 && xzSfxClip(SFX_NEUTRAL, pcmOut)) return;   // no cry for it: neutral sound
+  static const uint8_t CUE[CRY_KINDS] = {
+    0xFF, 0xFF, 0xFF, 0xFF, 0xFF, SFX_HUNGRY, SFX_BORED, SFX_DIRTY, SFX_ALARM,
+    SFX_EVOREADY, SFX_LULLABY, SFX_MORNING, SFX_EGG, SFX_HEART, 0xFF };
+  static const uint8_t CRY[CRY_KINDS] = {
+    CRY_NORMAL, CRY_HAPPY, CRY_SAD, CRY_TIRED, CRY_CALL, CRY_SAD, CRY_SAD, CRY_NORMAL,
+    CRY_SAD, CRY_HAPPY, 0xFF, CRY_HAPPY, 0xFF, CRY_HAPPY, CRY_NORMAL };
+  if (CUE[mood] != 0xFF) effect(CUE[mood]);
+  if (CRY[mood] != 0xFF && dex > 0) xzCryRun(gSyn, dex, CRY[mood], pump);
+}
+
 static void audioTask(void *) {
   uint16_t item;   // [xiaozhi] SFX id, or 0x8000 | mood << 12 | dex for a cry
   // where each music channel has got to, and when its current note ends
@@ -206,27 +253,10 @@ static void audioTask(void *) {
     // simpler and the right priority.
     if (xQueueReceive(gQ, &item, wantAudio ? 0 : pdMS_TO_TICKS(40)) == pdTRUE) {
       uint8_t id = (uint8_t)item;
-      // [xiaozhi] cries and the status cues live in port/xz_sfx.cpp
-      if (gOn && gReady && ((item & 0x8000) || (id >= SFX_XZ_FIRST && id < SFX_COUNT))) {
+      if (gOn && gReady && ((item & 0x8000) || id < SFX_COUNT)) {
         if (!ampOn) { digitalWrite(PA, HIGH); delay(6); ampOn = true; }
-        if (item & 0x8000) xzCryRun(gSyn, (int16_t)(item & 0x0FFF), (uint8_t)((item >> 12) & 7), pump);
-        else xzSfxRun(gSyn, id, pump);
-        continue;
-      }
-      if (gOn && gReady && id < SFX_COUNT) {
-        if (!ampOn) { digitalWrite(PA, HIGH); delay(6); ampOn = true; }
-        const SfxDef &d = SFX[id];
-        for (uint8_t i = 0; i < d.len; i++) {
-          uint16_t f = hzToGb(d.n[i].f);
-          // percussion for the impact cues, a pulse for everything else
-          if (id == SFX_HIT || id == SFX_FAINT)
-            gSyn.noise(13, -1, 2, d.n[i].ms, (uint16_t)(4 + i * 4));
-          else if (f)
-            gSyn.note(0, f, 1, 14, -1, 4, d.n[i].ms);
-          else
-            gSyn.silence(0);
-          pump(d.n[i].ms);
-        }
+        if (item & 0x8000) voice((int16_t)(item & 0x03FF), (uint8_t)((item >> 10) & 0x1F));
+        else effect(id);
       }
       continue;
     }
@@ -314,14 +344,19 @@ void audioBegin() {
   sfxPlay(SFX_HATCH);  // jingle de arranque (confirma que suena)
 }
 
+static volatile uint32_t gSerial = 0;
+uint32_t audioSerial() { return gSerial; }
+
 void sfxPlay(uint8_t id) {
+  gSerial = gSerial + 1;
   uint16_t item = id;
   if (gReady && gOn && gQ) xQueueSend(gQ, &item, 0);  // descarta si la cola esta llena
 }
 
 void sfxCry(int16_t dex, uint8_t mood) {   // [xiaozhi]
-  if (dex < 1 || dex > 0x0FFF) return;
-  uint16_t item = (uint16_t)(0x8000 | ((mood & 7) << 12) | dex);
+  if (dex < 0 || dex > 0x03FF || mood >= CRY_KINDS) return;
+  gSerial = gSerial + 1;
+  uint16_t item = (uint16_t)(0x8000 | ((mood & 0x1F) << 10) | dex);
   if (gReady && gOn && gQ) xQueueSend(gQ, &item, 0);
 }
 
