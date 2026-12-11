@@ -63,6 +63,10 @@ Giữ đầy đủ tính năng của TamaPoke v3.11:
 - **Đấu LAN:** hai hộp đấu với nhau qua ESP-NOW, không cần router hay cài đặt
   WiFi.
 - **Pokédex** có ảnh thu nhỏ, **6 ngôn ngữ giao diện**, đồng hồ và mức pin.
+- **Gọi chăm sóc (mới trong bản port):** Pokémon gọi bạn bằng âm báo, tiếng kêu
+  riêng của loài và đèn LED khi đói, buồn, mệt hay bẩn; chu kỳ nhắc tính theo
+  tốc độ tụt chỉ số của game. Bật/tắt: cài đặt (vuốt xuống) → CALL ON/OFF.
+  Nghe thử trong [docs/audio-preview](docs/audio-preview).
 
 Khác biệt so với bản gốc:
 

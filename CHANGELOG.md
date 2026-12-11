@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.1.0 (2026-12-11)
+
+- **Care calls**, inspired by the Pokémon Friends Poké Ball: the Pokémon tells
+  you what it needs with a sound, its own cry and, while the screen is off, the
+  board's RGB LED.
+  - Status cues: hungry, bored, tired, dirty, about to run away, ready to
+    evolve, egg about to hatch, falling asleep, waking up.
+  - Every species has its own cry, synthesised from its dex number (no
+    sampled audio), in five moods: normal, happy, sad, tired, calling.
+  - Reminders are timed from the game's own decay rates: a need starts
+    calling about 15 minutes before it would cost a care mistake and calls
+    again at half the remaining time (3 to 8 minutes); after a mistake, every
+    15 minutes; total neglect, every 5 minutes. Silent while the Pokémon
+    sleeps, in battles and LAN, and during eggs and farewells.
+  - Settings (swipe down): new **CALL ON / OFF** switch.
+  - Petting the Pokémon plays its happy cry.
+- Emulator: `--wav out.wav --demo care` and `--demo cry:<dex>` render the new
+  sounds; previews in `docs/audio-preview/`.
+
 ## v1.0.1 (2026-12-11)
 
 - **LAN battle fix:** the link sent nothing between the squad exchange and the

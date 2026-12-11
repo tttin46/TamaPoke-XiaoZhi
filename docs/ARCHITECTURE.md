@@ -104,6 +104,48 @@ step, step 10 = 0 dB, 0 = mute). The VOL+/VOL- buttons show a small volume
 toast over the current screen (drawn through the canvas `overlay` hook just
 before each flush).
 
+## Care calls (status sounds)
+
+`main/port/xz_care.cpp` watches the pet once per loop and decides when to
+call; `main/port/xz_sfx.cpp` makes the sounds. Both are Arduino-free where
+it matters, so the emulator's WAV writer plays exactly the firmware's code.
+
+**Timing comes from the game's rules, not a fixed period.** `Pet::tick`
+runs once a minute while awake: FOOD -2, ENE -1 (-2 overweight), HYG
+-1 - 4 × droppings, JOY -1 (-2 more each if FOOD or HYG < 30). A care
+mistake is counted when the lowest stat reaches 10, then not again for 60
+minutes. For every need the module computes the minutes left before it
+costs a mistake (ETA) and:
+
+| Situation | Call |
+|---|---|
+| ETA ≤ 15 min | first call at once |
+| still unresolved | again after ETA / 2, clamped to 3 to 8 min |
+| mistake already counted (ETA 0) | every 15 min (60 min cooldown / 4) |
+| everything at 0 (runaway clock running) | alarm every 5 min |
+| ETA back above 25 min | need cleared |
+
+At most one call every 90 s, the most urgent need first. No calls while the
+Pokémon sleeps (needs have floors and no mistakes are counted), in a battle
+or LAN link, during an egg, a farewell or the starter pick, or with the
+**CALL** switch off (NVS key `tamapoke/call`). Falling asleep and waking up
+only sound with the screen on.
+
+**A call** = the need's cue + the species' cry (the "calling" mood when the
+screen is off). With the screen off the RGB LED on GPIO48 flashes in the
+need's colour (food orange, joy pink, energy blue, hygiene cyan, alarm red)
+and then blinks once every 4 s until the need is cared for.
+
+**Cries** are generated from the dex number with a hash: base pitch
+240-800 Hz, one of four contours (arch, fall, warble, two-tone), pulse width,
+6-10 steps of 22-39 ms, an optional noise "growl" onset and an optional fifth
+on the second pulse channel. Moods bend the same voice (happy +22 % and
+rising, sad -18 % and falling, tired -28 % and slow, call = said twice). No
+cry data from the games is used.
+
+The audio queue carries 16-bit items: an SFX id, or `0x8000 | mood << 12 |
+dex` for a cry (`sfxCry()` in `audio.h`).
+
 ## Clock, battery and buttons
 
 `main/port/rtcbat.cpp` implements upstream's `rtcbat.h` interface:

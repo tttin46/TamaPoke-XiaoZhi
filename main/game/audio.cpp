@@ -2,6 +2,7 @@
 #include "gbsynth.h"
 #include "music.h"
 #include "pin_config.h"
+#include "xz_sfx.h"   // [xiaozhi] status cues + cries
 #include <Arduino.h>
 #include <Wire.h>
 #include <ESP_I2S.h>
@@ -188,7 +189,7 @@ static void pump(uint32_t ms) {
 }
 
 static void audioTask(void *) {
-  uint8_t id;
+  uint16_t item;   // [xiaozhi] SFX id, or 0x8000 | mood << 12 | dex for a cry
   // where each music channel has got to, and when its current note ends
   uint16_t mi1 = 0, mi2 = 0;
   uint32_t at1 = 0, at2 = 0, clock = 0;
@@ -203,7 +204,15 @@ static void audioTask(void *) {
     // An effect always wins the melody voice. With three voices a cue that
     // mixed politely underneath would just be mud; cutting through is both
     // simpler and the right priority.
-    if (xQueueReceive(gQ, &id, wantAudio ? 0 : pdMS_TO_TICKS(40)) == pdTRUE) {
+    if (xQueueReceive(gQ, &item, wantAudio ? 0 : pdMS_TO_TICKS(40)) == pdTRUE) {
+      uint8_t id = (uint8_t)item;
+      // [xiaozhi] cries and the status cues live in port/xz_sfx.cpp
+      if (gOn && gReady && ((item & 0x8000) || (id >= SFX_XZ_FIRST && id < SFX_COUNT))) {
+        if (!ampOn) { digitalWrite(PA, HIGH); delay(6); ampOn = true; }
+        if (item & 0x8000) xzCryRun(gSyn, (int16_t)(item & 0x0FFF), (uint8_t)((item >> 12) & 7), pump);
+        else xzSfxRun(gSyn, id, pump);
+        continue;
+      }
       if (gOn && gReady && id < SFX_COUNT) {
         if (!ampOn) { digitalWrite(PA, HIGH); delay(6); ampOn = true; }
         const SfxDef &d = SFX[id];
@@ -300,13 +309,20 @@ void audioBegin() {
 #endif
 
   gReady = true;
-  gQ = xQueueCreate(8, sizeof(uint8_t));
+  gQ = xQueueCreate(8, sizeof(uint16_t));
   xTaskCreatePinnedToCore(audioTask, "audio", 4096, nullptr, 1, nullptr, 0);
   sfxPlay(SFX_HATCH);  // jingle de arranque (confirma que suena)
 }
 
 void sfxPlay(uint8_t id) {
-  if (gReady && gOn && gQ) xQueueSend(gQ, &id, 0);  // descarta si la cola esta llena
+  uint16_t item = id;
+  if (gReady && gOn && gQ) xQueueSend(gQ, &item, 0);  // descarta si la cola esta llena
+}
+
+void sfxCry(int16_t dex, uint8_t mood) {   // [xiaozhi]
+  if (dex < 1 || dex > 0x0FFF) return;
+  uint16_t item = (uint16_t)(0x8000 | ((mood & 7) << 12) | dex);
+  if (gReady && gOn && gQ) xQueueSend(gQ, &item, 0);
 }
 
 void audioSetEnabled(bool on) {

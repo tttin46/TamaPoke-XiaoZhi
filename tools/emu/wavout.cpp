@@ -11,7 +11,10 @@
 // speaker should be what comes out of this file.
 #include "gbsynth.h"
 #include "music.h"
+#include "audio.h"
+#include "xz_sfx.h"   // [xiaozhi] care cues + cries
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <cmath>
 #include <string>
@@ -53,12 +56,30 @@ static uint16_t gbNote(int semitonesAboveC4) {
   return (uint16_t)f;
 }
 
+// [xiaozhi] the care-call cues and cries render through the firmware's own
+// code; these give them somewhere to pump to.
+static GbSynth *g_xzSyn;
+static std::vector<int16_t> *g_xzOut;
+static void xzPump(uint32_t ms) { run(*g_xzSyn, *g_xzOut, ms); }
+
 int wavMain(const char *path, const char *demo) {
   GbSynth syn;
   std::vector<int16_t> out;
   std::string d = demo ? demo : "tour";
 
-  if (d == "duty") {
+  g_xzSyn = &syn; g_xzOut = &out;
+  if (d == "care") {                 // [xiaozhi] every status cue, in order
+    for (uint8_t id = SFX_XZ_FIRST; id < SFX_COUNT; id++) {
+      xzSfxRun(syn, id, xzPump);
+      run(syn, out, 700);
+    }
+  } else if (d.rfind("cry", 0) == 0) {   // [xiaozhi] cry:<dex>: the five moods
+    int dex = d.size() > 4 ? atoi(d.c_str() + 4) : 25;
+    for (uint8_t m = CRY_NORMAL; m <= CRY_CALL; m++) {
+      xzCryRun(syn, (int16_t)dex, m, xzPump);
+      run(syn, out, 500);
+    }
+  } else if (d == "duty") {
     // the four duty cycles on the same note, so the difference is obvious
     for (uint8_t dz = 0; dz < 4; dz++) {
       syn.note(0, gbNote(12), dz, 15, 0, 0, 400);

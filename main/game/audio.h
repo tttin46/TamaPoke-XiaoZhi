@@ -21,8 +21,24 @@ enum Sfx : uint8_t {
   SFX_SUPER,    // super effective
   SFX_FAINT,    // something goes down
   SFX_VICTORY,  // the fight is won
+  // [xiaozhi] status cues (port/xz_sfx.cpp)
+  SFX_XZ_FIRST,
+  SFX_HUNGRY = SFX_XZ_FIRST,  // food running low: stomach rumble
+  SFX_BORED,    // joy running low
+  SFX_YAWN,     // energy running low
+  SFX_DIRTY,    // hygiene low / droppings
+  SFX_ALARM,    // about to run away
+  SFX_EVOREADY, // ready to evolve
+  SFX_EGG,      // the egg is about to hatch
+  SFX_LULLABY,  // falls asleep
+  SFX_MORNING,  // wakes up
   SFX_COUNT
 };
+
+// [xiaozhi] a Pokemon's own cry, synthesised from its dex number (no sampled
+// data), in a few moods
+enum CryMood : uint8_t { CRY_NORMAL = 0, CRY_HAPPY, CRY_SAD, CRY_TIRED, CRY_CALL };
+void sfxCry(int16_t dex, uint8_t mood);
 
 // Background music. One square-wave voice and a single blocking audio task, so
 // this is not mixed with the effects -- the task plays the tune a note at a

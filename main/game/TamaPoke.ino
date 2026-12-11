@@ -16,6 +16,7 @@
 #include "Arduino_GFX_Library.h"
 #include "TouchDrvCSTXXX.hpp"
 #include "xz_calib.h"   // [xiaozhi]
+#include "xz_care.h"    // [xiaozhi] care calls (status sounds + LED)
 #include "pin_config.h"
 #include "species.h"
 #include "dex.h"
@@ -747,6 +748,7 @@ void setup() {
   pet.syncClock(e);
 
   audioBegin();  // ES8311 + I2S + amplificador (suena un jingle de arranque)
+  xzCareBegin();   // [xiaozhi]
 
   lastInteract = millis();
 }
@@ -785,13 +787,17 @@ void loop() {
   // (incluye el caso de cumplir al despertar). canEvolveNow es false durmiendo.
   static bool wasEvoReady = false;
   bool evoReady = pet.wantEvolveButton();
-  if (evoReady && !wasEvoReady) sfxPlay(SFX_MEDAL);
+  if (evoReady && !wasEvoReady) {   // [xiaozhi] its own cue + a happy cry
+    sfxPlay(SFX_EVOREADY);
+    sfxCry(pet.speciesId, CRY_HAPPY);
+  }
   wasEvoReady = evoReady;
   // aviso sombrio cuando el bicho esta a punto de escaparse por abandono
   static bool wasRunReady = false;
   bool runReady = pet.canRunawayNow();
-  if (runReady && !wasRunReady) sfxPlay(SFX_DENY);
+  if (runReady && !wasRunReady) sfxPlay(SFX_ALARM);   // [xiaozhi]
   wasRunReady = runReady;
+  xzCareTick(now, screenOff, battleOpen || lan.live());   // [xiaozhi] care calls
 
   handleTouch();
   handleSerial();
@@ -2014,7 +2020,10 @@ void onTap(int16_t x, int16_t y) {
   // tocar al bicho = caricia
   if (inPetZone(x, y)) {
     pet.caress();
-    if (!pet.sleeping) sfxPlay(SFX_HEART);
+    if (!pet.sleeping) {
+      sfxPlay(SFX_HEART);
+      sfxCry(pet.speciesId, CRY_HAPPY);   // [xiaozhi] its own voice
+    }
   }
 }
 
@@ -2883,6 +2892,11 @@ void drawClockBtn(int x, int y, const char *l) {
 #define VOL_MINUS_X 146
 #define VOL_PLUS_X 276
 #define VOL_BTN_W 48
+// [xiaozhi] care calls switch + OK on one row
+#define CALL_BTN_X 60
+#define CALL_BTN_W 170
+#define OK_BTN_X 246
+#define OK_BTN_W 160
 static const char *const LANG_CODES[LANG_COUNT] = { "ES", "EN", "FR", "DE", "IT", "PT" };
 
 void renderClock() {
@@ -2956,11 +2970,30 @@ void renderClock() {
   gfx->setCursor(LANG_PILL_X + (LANG_PILL_W - (int)strlen(lp) * 12) / 2, LANG_PILL_Y + 8);
   gfx->print(lp);
 
+#if XZ_RECT
+  // [xiaozhi] care calls switch, left of a narrower OK
+  {
+    bool on = xzCareCalls();
+    const char *cl = on ? T(S_CALL_ON) : T(S_CALL_OFF);
+    gfx->fillRoundRect(CALL_BTN_X, 340, CALL_BTN_W, 48, 14, on ? UI_BAR_WARN : UI_WHITE);
+    gfx->drawRoundRect(CALL_BTN_X, 340, CALL_BTN_W, 48, 14, UI_INK);
+    gfx->setTextColor(UI_INK);
+    gfx->setTextSize(2);
+    gfx->setCursor(CALL_BTN_X + (CALL_BTN_W - (int)strlen(cl) * 12) / 2, 356);
+    gfx->print(cl);
+  }
+  gfx->fillRoundRect(OK_BTN_X, 340, OK_BTN_W, 48, 14, UI_BAR_OK);
+  gfx->setTextColor(UI_BG_DAY);
+  gfx->setTextSize(3);
+  gfx->setCursor(OK_BTN_X + OK_BTN_W / 2 - 18, 352);
+  gfx->print("OK");
+#else
   gfx->fillRoundRect(133, 340, 200, 48, 14, UI_BAR_OK);
   gfx->setTextColor(UI_BG_DAY);
   gfx->setTextSize(3);
   gfx->setCursor(CX - 18, 352);
   gfx->print("OK");
+#endif
 
   gfx->setTextColor(UI_TRACK);
   gfx->setTextSize(2);
@@ -3006,7 +3039,16 @@ void clockTap(int16_t x, int16_t y) {
       return;
     }
   }
+#if XZ_RECT
+  if (y >= 340 && y <= 388 && x >= CALL_BTN_X && x <= CALL_BTN_X + CALL_BTN_W) {
+    xzCareSetCalls(!xzCareCalls());   // [xiaozhi]
+    sfxPlay(SFX_TAP);
+    return;
+  }
+  if (y >= 340 && y <= 388 && x >= OK_BTN_X && x <= OK_BTN_X + OK_BTN_W) { applyClock(); return; }
+#else
   if (y >= 340 && y <= 388 && x >= 133 && x <= 333) { applyClock(); return; }
+#endif
 }
 
 // llama + numero de racha arriba a la izquierda

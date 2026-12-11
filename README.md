@@ -68,6 +68,10 @@ Everything from TamaPoke v3.11 is kept:
 - **LAN battle:** two boxes battle each other over ESP-NOW, no Wi-Fi router or
   setup needed.
 - **Pokédex** with thumbnails, **6 UI languages**, a clock and battery gauge.
+- **Care calls (new in this port):** the Pokémon calls you with a status sound,
+  its own cry and the RGB LED when it gets hungry, bored, tired or dirty, timed
+  from the game's own decay rates. Switch: settings → CALL ON/OFF. Listen in
+  [docs/audio-preview](docs/audio-preview).
 
 What changes on this hardware:
 
