@@ -1,0 +1,10 @@
+build/
+managed_components/
+dependencies.lock
+sdkconfig
+sdkconfig.old
+tools/emu/build/
+__pycache__/
+*.ppm
+# released binaries go to GitHub Releases, not into git
+*.bin

@@ -1,0 +1,93 @@
+menu "TamaPoke (Xiaozhi 3st)"
+
+    menu "Man hinh"
+        config XZ_LCD_SPI_MHZ
+            int "Toc do SPI cua man (MHz)"
+            range 10 80
+            default 80
+            help
+                Firmware Xiaozhi chay 80 MHz. Neu man bi nhieu/soc, giam xuong 40.
+
+        config XZ_LCD_MADCTL
+            hex "Gia tri MADCTL (huong quet man)"
+            default 0xE8
+            help
+                0xE8 = MY|MX|MV|BGR, giong firmware Xiaozhi (swap XY + lat X + lat Y).
+                Neu hinh bi nguoc/guong, thu 0xA8, 0x68 hoac 0x28.
+    endmenu
+
+    menu "Cam ung"
+        config XZ_TOUCH_SWAP_XY
+            bool "Doi truc X/Y"
+            default y
+            help
+                Go TOUCHLOG trong cua so serial (115200) de xem toa do cham, roi
+                chinh 3 muc nay cho den khi diem cham khop voi hinh tren man.
+        config XZ_TOUCH_MIRROR_X
+            bool "Lat X (sau khi doi truc)"
+            default y
+        config XZ_TOUCH_MIRROR_Y
+            bool "Lat Y (sau khi doi truc)"
+            default y
+    endmenu
+
+    menu "Pokemon nap vao firmware (sprite)"
+        comment "Sprite lay tu cac goi sprites-<vung>.pak cua TamaPoke"
+        config XZ_SPR_PAK_DIR
+            string "Thu muc chua sprites-*.pak"
+            default "../TamaPoke-main/web"
+            help
+                Duong dan (tuong doi voi thu muc project, hoac tuyet doi) toi
+                thu muc web/ cua TamaPoke goc, noi co sprites-kanto.pak ...
+                Chi can co goi cua nhung vung duoc chon.
+
+        comment "Lay tron vung (bo chon het de chi dung danh sach ben duoi)"
+        config XZ_SPR_KANTO
+            bool "Kanto (1-151)"
+            default y
+        config XZ_SPR_JOHTO
+            bool "Johto (152-251)"
+            default y
+        config XZ_SPR_HOENN
+            bool "Hoenn (252-386)"
+            default y
+        config XZ_SPR_SINNOH
+            bool "Sinnoh (387-493)"
+            default y
+        config XZ_SPR_UNOVA
+            bool "Unova (494-649)"
+            default y
+        config XZ_SPR_KALOS
+            bool "Kalos (650-721)"
+            default y
+        config XZ_SPR_ALOLA
+            bool "Alola (722-809)"
+            default y
+
+        config XZ_SPR_LIST
+            string "Them tung Pokemon (so dex, ten, hoac khoang)"
+            default ""
+            help
+                Vi du: "pikachu, 1, 4, 7, 147-149, gengar". Cong them vao cac
+                vung o tren. Pokemon khoi dau cua moi vung co mat luon duoc them.
+
+        config XZ_SPR_EVO
+            bool "Kem ca dong tien hoa"
+            default y
+            help
+                Nen bat: neu tat, pet tien hoa sang loai khong co sprite se
+                hien thanh dau "?".
+
+        config XZ_SPR_GYMS
+            bool "Kem doi hinh cac gym cua vung co mat"
+            default y
+
+        config XZ_SPR_SHINY
+            bool "Kem ban shiny"
+            default y
+            help
+                Tat thi shiny dung hinh thuong. Ca 790 Pokemon + shiny ~6.3 MB,
+                phan vung sprites rong 11.9 MB.
+    endmenu
+
+endmenu

@@ -1,0 +1,7 @@
+# TamaPoke cho OSTB Xiaozhi 3st, flash 16 MB.
+# Name,    Type, SubType, Offset,   Size
+nvs,       data, nvs,     0x9000,   0x15000
+phy_init,  data, phy,     0x1E000,  0x1000
+factory,   app,  factory, 0x20000,  0x400000
+# Bước 3: sprite Pokémon đã chọn trong menuconfig được nạp vào đây
+sprites,   data, 0x40,    0x420000, 0xBE0000
